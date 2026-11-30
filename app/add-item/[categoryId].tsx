@@ -1,6 +1,6 @@
 import StepProgress from '@/components/stepper_progress/StepperProgress';
+import { CategoryItem, getCategoryById } from '@/constants/Rashancategories';
 import { useCart } from '@/context/CartContext';
-import { CategoryItem, getCategoryById } from '@/home_new_design/Rashancategories';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -16,9 +16,6 @@ import {
 } from 'react-native';
 import Animated, { FadeInRight, FadeOutLeft } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-// import { getCategoryById, CategoryItem } from '../../data/rashanCategories';
-// import { useCart } from '../../contexts/CartContext';
-// import StepProgress from '../../components/StepProgress';
 
 type StepKey = 'type' | 'brand' | 'quantity' | 'confirm';
 

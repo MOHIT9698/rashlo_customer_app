@@ -4,10 +4,6 @@ import { useCart } from '@/context/CartContext';
 import { useShop } from '@/context/ShopContext';
 import { useRouter } from 'expo-router';
 import { Alert } from 'react-native';
-// import { useCart } from '@/contexts/CartContext';
-// import { useShop } from '../contexts/ShopContext';
-// import { Order } from '../data/orders';
-// import { getShopById } from '../data/shops';
 
 export function useReorder() {
   const router = useRouter();

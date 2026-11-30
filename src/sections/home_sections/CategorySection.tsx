@@ -1,7 +1,6 @@
-import { Category } from '@/home_new_design/Rashancategories';
+import { Category } from '@/constants/Rashancategories';
 import { StyleSheet, Text, View } from 'react-native';
 import CategoryTile from './categoryTile';
-// import { Category } from './rashancategries';
 
 interface CategorySectionProps {
   title: string;

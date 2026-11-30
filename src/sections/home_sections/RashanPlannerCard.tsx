@@ -1,8 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { MAX_FAMILY_SIZE, useProfile } from './ProfileContext';
-// import { MAX_FAMILY_SIZE, useProfile } from '../contexts/ProfileContext';
+import { MAX_FAMILY_SIZE, useProfile } from '../../context/ProfileContext';
 
 export default function RationPlannerCard() {
   const router = useRouter();

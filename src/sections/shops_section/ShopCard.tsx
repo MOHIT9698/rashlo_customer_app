@@ -2,8 +2,6 @@ import { formatDistance } from '@/constants/distance';
 import { Shop } from '@/constants/shops';
 import { Ionicons } from '@expo/vector-icons';
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-// import { Shop } from '../data/shops';
-// import { formatDistance } from '../lib/distance';
 
 interface ShopCardProps {
   shop: Shop;

@@ -1,4 +1,4 @@
-import RationKitScreen from '@/home_new_design/RashanKit'
+import RationKitScreen from '@/sections/rashanKit_section/RashanKit'
 
 export default function index() {
   return (

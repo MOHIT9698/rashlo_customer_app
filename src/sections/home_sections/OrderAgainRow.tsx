@@ -1,9 +1,7 @@
 import { Order, orders } from '@/constants/ordersData';
 import { Ionicons } from '@expo/vector-icons';
 import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useReorder } from './Reorder';
-// import { Order, orders } from '../data/orders';
-// import { useReorder } from '../lib/reorder';
+import { useReorder } from '../../constants/Reorder';
 
 export default function OrderAgainRow() {
   const reorder = useReorder();

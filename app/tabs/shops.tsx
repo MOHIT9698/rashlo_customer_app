@@ -1,10 +1,10 @@
 import AnimatedScreen from '@/components/animated_screen/AnimatedScreen';
-import ShopCard from '@/components/shops/ShopCard';
-import ShopDetailModal from '@/components/shops/ShopDetailModal';
 import { calculateDistanceKm } from '@/constants/distance';
 import { MOCK_USER_LOCATION, Shop, shops } from '@/constants/shops';
 import { Colors } from '@/constants/theme';
 import { useShop } from '@/context/ShopContext';
+import ShopCard from '@/sections/shops_section/ShopCard';
+import ShopDetailModal from '@/sections/shops_section/ShopDetailModal';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -22,12 +22,6 @@ import {
 } from 'react-native';
 import MapView, { Marker, Region } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
-// import { shops, Shop, MOCK_USER_LOCATION } from '../../data/shops';
-// import { calculateDistanceKm } from '../../lib/distance';
-// import { useShop } from '../../contexts/ShopContext';
-// import ShopDetailModal from '../../components/ShopDetailModal';
-// import ShopCard from '../../components/ShopCard';
-// import AnimatedScreen from '../../components/AnimatedScreen';
 
 type ViewMode = 'map' | 'list';
 type LocationStatus = 'loading' | 'granted' | 'denied';

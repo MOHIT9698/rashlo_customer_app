@@ -1,7 +1,5 @@
-// import { getCategoryOfItem, getItemById } from '../data/rashanCategories';
 
-import { getItemById } from "@/components/home_screen/rashancategries";
-import { getCategoryOfItem } from "./Rashancategories";
+import { getCategoryOfItem, getItemById } from "./Rashancategories";
 
 type KitUnit = 'kg' | 'g' | 'L' | 'pcs';
 

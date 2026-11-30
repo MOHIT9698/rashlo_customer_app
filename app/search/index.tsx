@@ -1,26 +1,22 @@
 import ItemFormModal, { ItemFormValues } from '@/components/item_form_modal/ItemFormModal';
+import { getTotalItemCount } from '@/constants/Rashancategories';
+import { getPopularItems, searchCatalog, searchCategories, SearchResult } from '@/constants/Search';
 import { useCart } from '@/context/CartContext';
-import { getTotalItemCount } from '@/home_new_design/Rashancategories';
-import { getPopularItems, searchCatalog, searchCategories, SearchResult } from '@/home_new_design/Search';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
-    Alert,
-    FlatList,
-    Image,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  FlatList,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-// import ItemFormModal, { ItemFormValues } from '../components/ItemFormModal';
-// import { useCart } from '../contexts/CartContext';
-// import { getTotalItemCount } from '../data/rashanCategories';
-// import { getPopularItems, searchCatalog, searchCategories, SearchResult } from '../lib/search';
 
 export default function SearchScreen() {
   const router = useRouter();

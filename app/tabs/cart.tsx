@@ -1,6 +1,6 @@
 import AnimatedScreen from '@/components/animated_screen/AnimatedScreen';
 import ItemFormModal, { ItemFormValues } from '@/components/item_form_modal/ItemFormModal';
-import { getCategoryById } from '@/constants/RashanCategories';
+import { getCategoryById } from '@/constants/Rashancategories';
 import { Colors } from '@/constants/theme';
 import { CartEntry, useCart } from '@/context/CartContext';
 import { Ionicons } from '@expo/vector-icons';

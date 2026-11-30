@@ -1,4 +1,4 @@
-import { Category } from '@/home_new_design/Rashancategories';
+import { Category } from '@/constants/Rashancategories';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {

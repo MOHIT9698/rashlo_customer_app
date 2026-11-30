@@ -15,6 +15,7 @@ export interface NotificationPrefs {
 }
 
 export const MAX_ADDRESSES = 5;
+export const MAX_FAMILY_SIZE = 15;
 
 export function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -30,12 +31,14 @@ interface ProfileContextType {
   isLoggedIn: boolean;
   addresses: Address[];
   notifications: NotificationPrefs;
+  familySize: number;
   updateName: (name: string) => void;
   addAddress: (values: { label: AddressLabel; text: string }) => boolean;
   updateAddress: (id: string, values: { label: AddressLabel; text: string }) => void;
   deleteAddress: (id: string) => void;
   setDefaultAddress: (id: string) => void;
   setNotification: (key: keyof NotificationPrefs, value: boolean) => void;
+  setFamilySize: (size: number) => void;
   login: () => void;
   logout: () => void;
   deleteAccount: () => void;
@@ -57,6 +60,13 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     orderUpdates: true,
     offers: false,
   });
+
+  const [familySize, setFamilySizeState] = useState(4);
+
+  // Always keep family size within a sensible range, whatever the UI sends
+  function setFamilySize(size: number) {
+    setFamilySizeState(Math.min(MAX_FAMILY_SIZE, Math.max(1, Math.round(size))));
+  }
 
   function updateName(newName: string) {
     setName(newName.trim());
@@ -128,6 +138,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         isLoggedIn,
         addresses,
         notifications,
+        familySize,
+        setFamilySize,
         updateName,
         addAddress,
         updateAddress,

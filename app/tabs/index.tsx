@@ -1,31 +1,17 @@
 import AnimatedScreen from '@/components/animated_screen/AnimatedScreen';
-import TrustedShop from '@/components/home/TrustedShop';
-import CategorySection from '@/components/home_screen/CategorySection';
-// import CategorySection from '@/components/home_screen/CategorySection';
-import PromoBanner from '@/components/home_screen/Promobanner';
-// import { getCategoriesBySection } from '@/components/home_screen/rashancategries';
+import { categorySections, getCategoriesBySection, getTotalItemCount } from '@/constants/Rashancategories';
 import { useCart } from '@/context/CartContext';
-import OrderAgainRow from '@/home_new_design/OrderAgainRow';
-import { getInitials, useProfile } from '@/home_new_design/ProfileContext';
-import { categorySections, getCategoriesBySection, getTotalItemCount } from '@/home_new_design/Rashancategories';
-// import { categorySections, getCategoriesBySection, getTotalItemCount } from '@/home_new_design/Rashancategories';
-import RationPlannerCard from '@/home_new_design/RashanPlannerCard';
+import { getInitials, useProfile } from '@/context/ProfileContext';
+import CategorySection from '@/sections/home_sections/CategorySection';
+import OrderAgainRow from '@/sections/home_sections/OrderAgainRow';
+import PromoBanner from '@/sections/home_sections/Promobanner';
+import RationPlannerCard from '@/sections/home_sections/RashanPlannerCard';
+import TrustedShop from '@/sections/home_sections/TrustedShop';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useRef } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-// import { categorySections, getCategoriesBySection, getTotalItemCount } from '../../data/rashanCategories';
-// import { useCart } from '../../contexts/CartContext';
-// import { useProfile, getInitials } from '../../contexts/ProfileContext';
-// import AnimatedScreen from '../../components/AnimatedScreen';
-// import TrustedShopBanner from '../../components/TrustedShopBanner';
-// import CartReminderBanner from '../../components/CartReminderBanner';
-// import PromoBanner from '../../components/PromoBanner';
-// import OrderAgainRow from '../../components/OrderAgainRow';
-// import RationPlannerCard from '../../components/RationPlannerCard';
-// import PopularItemsRow from '../../components/PopularItemsRow';
-// import CategorySection from '../../components/CategorySection';
 
 function getGreeting(): string {
   const hour = new Date().getHours();

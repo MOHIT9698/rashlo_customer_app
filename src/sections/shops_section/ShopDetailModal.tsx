@@ -10,8 +10,6 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-// import { Shop } from '../data/shops';
-// import { formatDistance } from '../lib/distance';
 
 interface ShopDetailModalProps {
   visible: boolean;
