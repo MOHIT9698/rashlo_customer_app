@@ -1,99 +1,63 @@
-import { Link } from 'expo-router';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
-import LoginCustomerForm from '../../src/components/forms/LoginCustomerForm';
-import { ShopingCartIcon } from '../../src/constants/Icons';
-import { Colors, typography } from '../../src/constants/theme';
-
+import { Link } from "expo-router";
+import { StyleSheet, Text, View } from "react-native";
+// import AuthLayout, { AuthHeader } from "../../src/components/common_ui/AuthLayout";
+import AuthLayout, { AuthHeader } from "@/components/common_ui/AuthLayout";
+import LoginCustomerForm from "../../src/components/forms/LoginCustomerForm";
+import { ShopingCartIcon } from "../../src/constants/Icons";
+import { Colors, typography } from "../../src/constants/theme";
 
 const LoginCustomerScreen = () => {
-
-
-
-
-
-
-
     return (
-        <View style={{ paddingInline: 14, height: "100%", backgroundColor: "white", paddingTop: 100 }}>
+        <AuthLayout>
+            <AuthHeader
+                icon={<ShopingCartIcon size={44} fill={Colors.primary} />}
+                title="Welcome back!"
+                subtitle="Log in to order from your trusted shop"
+            />
 
-            <View style={styles.iconShadow}>
-                <ShopingCartIcon size={100} fill={Colors.primary} />
+            {/* Form card */}
+            <View style={styles.card}>
+                <LoginCustomerForm />
             </View>
-            <Text style={styles.title}>Welcome Back!</Text>
-            <Text style={styles.subtitle}>Login to continue to your account</Text>
 
-            {/* Form */}
-            <KeyboardAvoidingView
-                style={{ flex: 1 }}
-                behavior={Platform.OS === "ios" ? "padding" : "height"}
-                keyboardVerticalOffset={60} // adjust based on your header height
-            >
-                <ScrollView
-                    showsVerticalScrollIndicator={false}
-                    keyboardShouldPersistTaps="handled"
-                >
-
-                    <LoginCustomerForm />
-
-                    <View style={styles.endBox}>
-                        <Text style={styles.endtext}>
-                            New user?
-                            <Link href={"/auth/register"}><Text style={styles.endtextLink} > Create Account</Text></Link>
-                        </Text>
-
-                    </View>
-
-
-                </ScrollView>
-
-            </KeyboardAvoidingView>
-        </View>
-    )
-}
+            <View style={styles.footer}>
+                <Text style={styles.footerText}>
+                    New user?{" "}
+                    <Link href="/auth/register" style={styles.footerLink}>
+                        Create account
+                    </Link>
+                </Text>
+            </View>
+        </AuthLayout>
+    );
+};
 
 export default LoginCustomerScreen;
 
-
 const styles = StyleSheet.create({
-    iconShadow: {
-        alignSelf: "center"
+    card: {
+        backgroundColor: "#FFFFFF",
+        borderRadius: 24,
+        padding: 20,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.07,
+        shadowRadius: 16,
+        elevation: 3,
     },
-    title: {
-        fontSize: 30,
-        fontFamily: typography.bold,
-        color: Colors.textPrimary,
-        marginBottom: 8,
+    footer: {
+        marginTop: 24,
+        alignItems: "center",
+    },
+    footerText: {
+        fontSize: 15,
+        fontFamily: typography.medium,
+        color: Colors.textSecondary,
         textAlign: "center",
-        marginTop: 40
     },
-    subtitle: {
-        fontSize: 20,
-        fontFamily: typography.medium,
-        color: Colors.textSecondary,
-        textAlign: "center"
-
-    },
-    subtitle2: {
-        fontSize: 20,
-        fontFamily: typography.bold,
-        color: Colors.textPrimary,
-        textAlign: "center"
-
-    },
-    endBox: {
-        width: "100%",
-        marginBlock: 0
-    },
-    endtext: {
-        fontSize: 16,
-        fontFamily: typography.medium,
-        color: Colors.textSecondary,
-        textAlign: "center"
-    },
-    endtextLink: {
-        fontSize: 18,
+    footerLink: {
+        fontSize: 15,
         fontFamily: typography.semibold,
         color: Colors.primary,
-        textAlign: "center"
     },
-})
+});

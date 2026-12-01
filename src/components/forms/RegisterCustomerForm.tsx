@@ -1,28 +1,17 @@
-// import RegisterPasswordInput from "@/components/common-components/form/register/RegisterPasswordInput";
-// import RegisterTextInput from "@/components/common-components/form/register/RegisterTextInput";
-// import PrimaryButton from "@/components/ui/buttons/PrimaryButton";
-// import { RegisterTruckFormData } from "@/constants/formData";
-// import { registerTruckSchema } from "@/constants/schema";
-// import { createTruck, resendOtpVerification, VerifyRegistration } from "@/utils/executors/auth";
-import { zodResolver } from "@hookform/resolvers/zod";
-// import AsyncStorage from "@react-native-async-storage/async-storage";
-// import { useRouter } from "expo-router";
-// import { useState } from "react";
 import { apiRequest } from "@/api/apiClient";
 import { endPoints } from "@/api/endPoints";
+import { Ionicons } from "@expo/vector-icons";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import Toast from "react-native-toast-message";
 import { RegisterCustomerFormData } from "../../constants/formData";
 import { registerCustomerSchema } from "../../constants/schema";
+import { typography } from "../../constants/theme";
+import AuthButton from "../common_ui/AuthButton";
 import InputField from "../common_ui/InputField";
-import PrimaryButton from "../common_ui/PrimaryButton";
-// import { Platform, View } from "react-native";
-// import Toast from "react-native-toast-message";
-// import OtpVerification from "./OtpVerification";
-// import { useTranslation } from "react-i18next";
-
 
 
 const RegisterCustomerForm = () => {
@@ -40,127 +29,122 @@ const RegisterCustomerForm = () => {
     });
     const router = useRouter();
     const [loading, setLoading] = useState(false);
-
-
-
+    const [serverError, setServerError] = useState("");
 
     const onSubmit = async (data: RegisterCustomerFormData) => {
         setLoading(true);
-
-        // console.log("my form data", data)
-        // router.push({
-        //     pathname: "/auth/verify_otp",
-        //     params: {
-        //         mobile_number: data?.mobile_number
-        //     }
-        // });
+        setServerError(""); // clear any message from a previous attempt
 
         try {
-
             const result = await apiRequest({
-                method: 'POST',
+                method: "POST",
                 endpoint: endPoints.auth.register,
                 data: {
                     ...data,
-                    user_type: "customer"
+                    user_type: "customer",
                 },
             });
 
-            console.log("this after login----", result)
+            console.log("register result:", result);
 
+            Toast.show({
+                type: "success",
+                text1: "OTP sent successfully!",
 
+            });
+
+            // TODO: decide what happens after a successful registration,
+            // for example sending the user to the OTP screen:
+            setTimeout(() => {
+                router.push({
+                    pathname: "/auth/verify_otp",
+                    params: { mobile_number: data?.mobile_number,purpose:"register" },
+                });
+            }, 2000)
         } catch (err: any) {
+            console.log("register error:", err);
+            // Shown on screen, so the user always knows why nothing happened
+            // setServerError(err?.message ?? "Something went wrong. Please try again.");
+            Toast.show({
+                type: "error",
+                text1: "Failed!",
+                text2: err.message ?? "Something went wrong!",
 
-            console.log("this err after login----", err)
-            // Toast.show({
-            //     type: "error",
-            //     text1: t("Failed"),
-            //     text2: err.message ?? t("Something went wrong!"),
-
-            // });
+            });
+        } finally {
+            // Runs on success and failure, so the button never stays stuck loading
+            setLoading(false);
         }
-        setLoading(false);
-
     };
 
-    // const resendOtp = async () => {
-    //     const data = {
-    //         truck_id: truckId ?? ""
-    //     };
-    //     try {
-
-    //         const response = await resendOtpVerification(data);
-
-    //         if (response?.status) {
-
-    //             Toast.show({
-    //                 type: "success",
-    //                 text1: response?.message ?? t("Otp resend successfully"),
-
-    //             });
-
-    //         }
-    //     } catch (err: any) {
-    //         Toast.show({
-    //             type: "error",
-    //             text1: t("Failed"),
-    //             text2: err?.message ?? t("Something went wrong!"),
-
-    //         });
-    //     }
-    // }
-
-
-
-    // const verifyOtp = async (otp: string) => {
-    //     setOtpLoading(true);
-    //     const data = {
-    //         otp: otp,
-    //         truck_id: truckId ?? "",
-    //     }
-    //     try {
-
-    //         const response = await VerifyRegistration(data);
-
-    //         if (response?.status) {
-    //             Toast.show({
-    //                 type: t("success"),
-    //                 text1: response?.message ?? t("Otp Verified"),
-    //                 text2: t("Your truck has been registered successfully"),
-
-    //             });
-    //             setShowOtpModal(false);
-    //             router.push("/auth/login")
-
-    //         }
-    //     } catch (err: any) {
-    //         Toast.show({
-    //             type: "error",
-    //             text1: t("Failed"),
-    //             text2: err?.message ?? t("Something went wrong!"),
-
-    //         });
-    //     }
-    //     setOtpLoading(false);
-
-
-    // }
     return (
-        <>
-            <View style={{ marginTop: 30 }}>
-                <InputField control={control} error={errors.mobile_number} keyboardType="phone-pad" autoComplete="tel" iconName="call-outline" label={"Mobile Number"} name="mobile_number" placeholder={"Enter mobile number"} />
-                <InputField control={control} error={errors.first_name} autoCapitalize="words" autoComplete="name" iconName="person-outline" label={"First Name"} name="first_name" placeholder={"Enter First name"} />
-                <InputField control={control} error={errors.last_name} autoCapitalize="words" autoComplete="name" iconName="person-outline" label={"Last Name"} name="last_name" placeholder={"Enter Last name"} />
-                {/* <PasswordInput control={control} name="password" label={"Password"} placeholder={"Enter password"} error={errors.password} />
-                <PasswordInput control={control} name="confirm_password" label={"Confirm Password"} placeholder={"Enter confirm password"} error={errors.confirm_password} /> */}
+        <View>
+            <InputField
+                control={control}
+                error={errors.mobile_number}
+                keyboardType="phone-pad"
+                autoComplete="tel"
+                iconName="call-outline"
+                label="Mobile Number"
+                name="mobile_number"
+                placeholder="Enter mobile number"
+                maxLength={10}
+            />
+            <InputField
+                control={control}
+                error={errors.first_name}
+                autoCapitalize="words"
+                autoComplete="given-name"
+                iconName="person-outline"
+                label="First Name"
+                name="first_name"
+                placeholder="Enter first name"
+            />
+            <InputField
+                control={control}
+                error={errors.last_name}
+                autoCapitalize="words"
+                autoComplete="family-name"
+                iconName="person-outline"
+                label="Last Name"
+                name="last_name"
+                placeholder="Enter last name"
+            />
 
-                <PrimaryButton text={"Get Started"} isLoading={loading} onPress={handleSubmit(onSubmit)} />
+            {serverError ? (
+                <View style={styles.errorBanner}>
+                    <Ionicons name="alert-circle" size={18} color="#ef4444" />
+                    <Text style={styles.errorBannerText}>{serverError}</Text>
+                </View>
+            ) : null}
+
+            <View style={styles.buttonWrap}>
+                <AuthButton title="Get Started" loading={loading} onPress={handleSubmit(onSubmit)} />
             </View>
-            {/* <OtpVerification getOtp={verifyOtp} loading={otpLoading} resendOtp={resendOtp} setShowOtpModal={setShowOtpModal} showOtpModal={showOtpModal} /> */}
-
-        </>
-    )
+        </View>
+    );
 };
 
 export default RegisterCustomerForm;
 
+const styles = StyleSheet.create({
+    buttonWrap: {
+        marginTop: 6,
+    },
+    errorBanner: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+        backgroundColor: "#FEF2F2",
+        borderRadius: 12,
+        paddingHorizontal: 12,
+        paddingVertical: 10,
+        marginBottom: 10,
+    },
+    errorBannerText: {
+        flex: 1,
+        fontSize: 13,
+        fontFamily: typography.medium,
+        color: "#B91C1C",
+    },
+});

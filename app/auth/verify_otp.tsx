@@ -1,154 +1,201 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import OTPTextInput from 'react-native-otp-textinput';
-import PrimaryButton from '../../src/components/common_ui/PrimaryButton';
-import { MobileOtp } from '../../src/constants/Icons';
-import { Colors, typography } from '../../src/constants/theme';
+import { apiRequest } from "@/api/apiClient";
+import { endPoints } from "@/api/endPoints";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import { StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import OTPTextInput from "react-native-otp-textinput";
+import Toast from "react-native-toast-message";
+import AuthButton from "../../src/components/common_ui/AuthButton";
+import AuthLayout, { AuthHeader } from "../../src/components/common_ui/AuthLayout";
+import { MobileOtp } from "../../src/constants/Icons";
+import { Colors, typography } from "../../src/constants/theme";
 
+const OTP_LENGTH = 6;
+const RESEND_SECONDS = 30;
 
-const verify_otp = () => {
-    const { mobile_number } = useLocalSearchParams<{
-        mobile_number: string;
-    }>();
+const VerifyOtpScreen = () => {
+    const { mobile_number, purpose } = useLocalSearchParams<{ mobile_number: string, purpose: string }>();
+    const { width } = useWindowDimensions();
 
+    const otpRef = useRef<OTPTextInput>(null);
     const [otp, setOtp] = useState("");
-    const [count, setCount] = useState(30);
-    const [isRunning, setIsRunning] = useState(true);
+    const [count, setCount] = useState(RESEND_SECONDS);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
 
+    const isRunning = count > 0;
+
+    // Size the boxes from the screen width so six of them always fit,
+    // even on small phones (screen padding 20 + card padding 20, on both sides)
+    const boxWidth = Math.min(50, Math.floor((width - 80 - 5 * 8) / OTP_LENGTH));
+
+    // Simple countdown: tick once per second until it reaches zero
     useEffect(() => {
-        if (!isRunning) return;
+        if (count <= 0) return;
+        const timer = setTimeout(() => setCount((c) => c - 1), 1000);
+        return () => clearTimeout(timer);
+    }, [count]);
 
-        const timer = setInterval(() => {
-            setCount((prev) => {
-                if (prev <= 0) {
-                    setIsRunning(false);
-                    return 0;
-                }
-                return prev - 1;
-            });
-        }, 1000);
-
-        return () => clearInterval(timer);
-    }, [isRunning]);
-
-
-    const restartCounter = () => {
-        setCount(30);
-        setIsRunning(true);
+    const handleResend = () => {
+        // TODO: call your "resend OTP" API here
+        otpRef.current?.clear(); // an old, wrong code shouldn't stay in the boxes
+        setOtp("");
+        setError("");
+        setCount(RESEND_SECONDS);
     };
 
-    const onSubmit = () => {
-        router.push("/auth/login");
-        console.log("otp", otp);
-    }
+    const onSubmit = async () => {
+        if (otp.length !== OTP_LENGTH) return;
+        setLoading(true);
+        setError("");
 
+        try {
+            const result = await apiRequest({
+                method: "POST",
+                endpoint: endPoints.auth.verifyOtp,
+                data: {
+                    mobile_number, otp, purpose
+                },
+            });
+
+
+            console.log("otp log result ---", result);
+
+
+            Toast.show({
+                type: "success",
+                text1: "OTP sent successfully!",
+
+            });
+
+
+            router.replace(purpose === "register" ? "/auth/login" : "/tabs"); // replace, so Back doesn't return to this screen
+        } catch (err: any) {
+            console.log("otp log err ---", err);
+            setError(err?.message ?? "That code didn't work. Please try again.");
+            Toast.show({
+                type: "error",
+                text1: "Failed!",
+                text2: err.message ?? "Something went wrong!",
+
+            });
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
-        <View style={{ paddingInline: 14, height: "100%", backgroundColor: "white", paddingTop: 100 }}>
+        <AuthLayout >
+            <AuthHeader
+                icon={<MobileOtp size={44} fill={Colors.primary} />}
+                title="Verify mobile number"
+                subtitle={
+                    mobile_number
+                        ? `We've sent a ${OTP_LENGTH}-digit code to`
+                        : `Enter the ${OTP_LENGTH}-digit code we sent to your mobile number`
+                }
+                highlight={mobile_number ? `+91 ${mobile_number}` : undefined}
+            />
 
-            <View style={styles.iconShadow}>
-                <MobileOtp size={100} fill={Colors.primary} />
-            </View>
-            <Text style={styles.title}>Verify Mobile Number</Text>
-            <Text style={styles.subtitle}>We have sent a 6 digit code to</Text>
-            <Text style={styles.subtitle2}>+91 {mobile_number}</Text>
+            <View style={styles.card}>
+                <OTPTextInput
+                    ref={otpRef}
+                    inputCount={OTP_LENGTH}
+                    handleTextChange={(val: string) => {
+                        setOtp(val);
+                        if (error) setError("");
+                    }}
+                    autoFocus
+                    tintColor={Colors.primary}
+                    offTintColor="#E4E9E4"
+                    containerStyle={styles.otpContainer}
+                    textInputStyle={{
+                        width: boxWidth,
+                        height: 56,
+                        marginHorizontal: 0,
+                        borderRadius: 14,
+                        borderWidth: 1.5,
+                        backgroundColor: "#F3F6F3",
+                        fontSize: 22,
+                        fontFamily: typography.bold,
+                        color: Colors.textPrimary,
+                    }}
+                />
 
-            {/* Form */}
-            <KeyboardAvoidingView
-                style={{ flex: 1 }}
-                behavior={Platform.OS === "ios" ? "padding" : "height"}
-                keyboardVerticalOffset={60} // adjust based on your header height
-            >
-                <ScrollView
-                    showsVerticalScrollIndicator={false}
-                    keyboardShouldPersistTaps="handled"
-                >
-                    <OTPTextInput
-                        inputCount={6}
-                        handleTextChange={(val) => setOtp(val)}
-                        containerStyle={{ marginTop: 40 }}
-                        tintColor={Colors.primary}
-                        offTintColor="#ccc"
-                        textInputStyle={{
-                            width: 45,
-                            height: 50,
-                            borderRadius: 8,
-                            borderWidth: 1,
-                            // fontSize: 20,
-                        }}
-                    />
+                {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-
-                    <View style={styles.endBox}>
-                        <Text style={styles.endtext}>
-                            Didn't receive the code?
+                <View style={styles.resendBox}>
+                    <Text style={styles.resendLabel}>Didn't receive the code?</Text>
+                    {isRunning ? (
+                        <Text style={styles.timerText}>
+                            Resend code in 00:{count.toString().padStart(2, "0")}
                         </Text>
-                        {isRunning ?
-                            <Text style={styles.endtextLink}>
-                                Resend OTP in 00:{count.toString().padStart(2, "0")}
-                            </Text>
-                            :
-                            <TouchableOpacity onPress={restartCounter}>
-                                <Text style={styles.endtextLink}>
-                                    Resend OTP
-                                </Text>
-                            </TouchableOpacity>
-                        }
-                    </View>
+                    ) : (
+                        <TouchableOpacity
+                            onPress={handleResend}
+                            hitSlop={{ top: 10, bottom: 10, left: 20, right: 20 }}
+                            accessibilityRole="button"
+                        >
+                            <Text style={styles.resendLink}>Resend code</Text>
+                        </TouchableOpacity>
+                    )}
+                </View>
 
-                    <PrimaryButton disabled={otp.length !== 6} text={"Verify"} isLoading={false} onPress={onSubmit} />
+                <AuthButton
+                    title="Verify"
+                    loading={loading}
+                    disabled={otp.length !== OTP_LENGTH}
+                    onPress={onSubmit}
+                />
+            </View>
+        </AuthLayout>
+    );
+};
 
-                </ScrollView>
-
-            </KeyboardAvoidingView>
-        </View>
-    )
-}
-
-export default verify_otp;
-
+export default VerifyOtpScreen;
 
 const styles = StyleSheet.create({
-    iconShadow: {
-        alignSelf: "center"
+    card: {
+        backgroundColor: "#FFFFFF",
+        borderRadius: 24,
+        padding: 20,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.07,
+        shadowRadius: 16,
+        elevation: 3,
     },
-    title: {
-        fontSize: 30,
-        fontFamily: typography.bold,
-        color: Colors.textPrimary,
-        marginBottom: 8,
+    otpContainer: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignSelf: "stretch",
+    },
+    errorText: {
+        fontSize: 13,
+        fontFamily: typography.medium,
+        color: "#ef4444",
         textAlign: "center",
-        marginTop: 40
+        marginTop: 12,
     },
-    subtitle: {
-        fontSize: 20,
+    resendBox: {
+        alignItems: "center",
+        gap: 6,
+        marginTop: 24,
+        marginBottom: 26,
+    },
+    resendLabel: {
+        fontSize: 14,
         fontFamily: typography.medium,
         color: Colors.textSecondary,
-        textAlign: "center"
-
     },
-    subtitle2: {
-        fontSize: 20,
-        fontFamily: typography.bold,
-        color: Colors.textPrimary,
-        textAlign: "center"
-
-    },
-    endBox: {
-        width: "100%",
-        marginBlock: 60
-    },
-    endtext: {
-        fontSize: 16,
-        fontFamily: typography.medium,
-        color: Colors.textSecondary,
-        textAlign: "center"
-    },
-    endtextLink: {
-        fontSize: 18,
+    timerText: {
+        fontSize: 15,
         fontFamily: typography.semibold,
-        color: Colors.textLink,
-        textAlign: "center"
+        color: Colors.textSecondary,
     },
-})
+    resendLink: {
+        fontSize: 16,
+        fontFamily: typography.semibold,
+        color: Colors.primary,
+    },
+});
