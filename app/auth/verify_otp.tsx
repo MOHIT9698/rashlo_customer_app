@@ -1,5 +1,7 @@
 import { apiRequest } from "@/api/apiClient";
 import { endPoints } from "@/api/endPoints";
+import { useAuth } from "@/context/AuthContext";
+import { AuthResponse } from "@/types/auth";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
@@ -16,7 +18,7 @@ const RESEND_SECONDS = 30;
 const VerifyOtpScreen = () => {
     const { mobile_number, purpose } = useLocalSearchParams<{ mobile_number: string, purpose: string }>();
     const { width } = useWindowDimensions();
-
+    const { login } = useAuth();
     const otpRef = useRef<OTPTextInput>(null);
     const [otp, setOtp] = useState("");
     const [count, setCount] = useState(RESEND_SECONDS);
@@ -50,7 +52,7 @@ const VerifyOtpScreen = () => {
         setError("");
 
         try {
-            const result = await apiRequest({
+            const result = await apiRequest<AuthResponse>({
                 method: "POST",
                 endpoint: endPoints.auth.verifyOtp,
                 data: {
@@ -59,6 +61,11 @@ const VerifyOtpScreen = () => {
             });
 
 
+            if (result.status && result.data) {
+                await login(result.data);
+
+                router.replace("/tabs");
+            }
             console.log("otp log result ---", result);
 
 
@@ -69,7 +76,7 @@ const VerifyOtpScreen = () => {
             });
 
 
-            router.replace(purpose === "register" ? "/auth/login" : "/tabs"); // replace, so Back doesn't return to this screen
+
         } catch (err: any) {
             console.log("otp log err ---", err);
             setError(err?.message ?? "That code didn't work. Please try again.");

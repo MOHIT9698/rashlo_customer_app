@@ -4,5 +4,6 @@ export const endPoints = {
         login: `/auth/login`,
         resendOtp: `/auth/resend-otp`,
         verifyOtp: `/auth/verify-otp`,
+        refreshToken: `/auth/refresh-token`,
     }
 }

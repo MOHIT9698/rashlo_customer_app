@@ -76,7 +76,7 @@ export default function ProfileScreen() {
     deleteAddress,
     setDefaultAddress,
     setNotification,
-    logout,
+    logoutProfile,
     deleteAccount,
   } = useProfile();
   const { trustedShopId, setTrustedShopId } = useShop();
@@ -141,8 +141,8 @@ export default function ProfileScreen() {
       address.isDefault && othersExist
         ? '\n\nYour next saved address will become the default.'
         : address.isDefault
-        ? '\n\nThis is your only address, so shop suggestions will need a new one.'
-        : '';
+          ? '\n\nThis is your only address, so shop suggestions will need a new one.'
+          : '';
 
     Alert.alert('Delete address?', `Remove your ${address.label} address?${extra}`, [
       { text: 'Cancel', style: 'cancel' },
@@ -216,8 +216,9 @@ export default function ProfileScreen() {
         text: 'Log out',
         style: 'destructive',
         onPress: () => {
-          logout();
-          router.replace('/auth/login');
+          logoutProfile();
+          
+          
         },
       },
     ]);

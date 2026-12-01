@@ -1,4 +1,6 @@
+import { useRouter } from 'expo-router';
 import { createContext, ReactNode, useContext, useState } from 'react';
+import { useAuth } from './AuthContext';
 
 export type AddressLabel = 'Home' | 'Work' | 'Other';
 
@@ -40,7 +42,7 @@ interface ProfileContextType {
   setNotification: (key: keyof NotificationPrefs, value: boolean) => void;
   setFamilySize: (size: number) => void;
   login: () => void;
-  logout: () => void;
+  logoutProfile: () => void;
   deleteAccount: () => void;
 }
 
@@ -52,6 +54,8 @@ const DEMO_ADDRESSES: Address[] = [
 ];
 
 export function ProfileProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const { logout } = useAuth();
   const [name, setName] = useState('Rohit Sharma');
   const [phone, setPhone] = useState('+91 98765 43210');
   const [isLoggedIn, setIsLoggedIn] = useState(true);
@@ -118,7 +122,9 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     setIsLoggedIn(true);
   }
 
-  function logout() {
+  async function logoutProfile() {
+    await logout();
+    router.replace("/welcome");
     setIsLoggedIn(false);
   }
 
@@ -147,7 +153,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         setDefaultAddress,
         setNotification,
         login,
-        logout,
+        logoutProfile,
         deleteAccount,
       }}
     >
