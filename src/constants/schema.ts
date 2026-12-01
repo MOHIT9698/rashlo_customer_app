@@ -22,19 +22,19 @@ export const registerCustomerSchema = z
                 "Last name can only contain letters and spaces"
             ),
 
-        password: z
-            .string()
-            .min(6, "Password must be at least 6 characters")
-            .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
-            .regex(/[0-9]/, "Password must contain at least one number"),
+        // password: z
+        //     .string()
+        //     .min(6, "Password must be at least 6 characters")
+        //     .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
+        //     .regex(/[0-9]/, "Password must contain at least one number"),
 
-        confirm_password: z
-            .string()
-            .min(1, "Please confirm your password"),
-    })
-    .refine((data) => data.password === data.confirm_password, {
-        message: "Passwords do not match",
-        path: ["confirm_password"],
+        // confirm_password: z
+        //     .string()
+        //     .min(1, "Please confirm your password"),
+    // })
+    // .refine((data) => data.password === data.confirm_password, {
+    //     message: "Passwords do not match",
+    //     path: ["confirm_password"],
     });
 
 

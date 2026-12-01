@@ -8,6 +8,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 // import AsyncStorage from "@react-native-async-storage/async-storage";
 // import { useRouter } from "expo-router";
 // import { useState } from "react";
+import { apiRequest } from "@/api/apiClient";
+import { endPoints } from "@/api/endPoints";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -15,7 +17,6 @@ import { View } from "react-native";
 import { RegisterCustomerFormData } from "../../constants/formData";
 import { registerCustomerSchema } from "../../constants/schema";
 import InputField from "../common_ui/InputField";
-import PasswordInput from "../common_ui/PasswordInput";
 import PrimaryButton from "../common_ui/PrimaryButton";
 // import { Platform, View } from "react-native";
 // import Toast from "react-native-toast-message";
@@ -41,22 +42,36 @@ const RegisterCustomerForm = () => {
     const [loading, setLoading] = useState(false);
 
 
+
+
     const onSubmit = async (data: RegisterCustomerFormData) => {
         setLoading(true);
 
-        console.log("my form data", data)
-        router.push({
-            pathname: "/auth/verify_otp",
-            params: {
-                mobile_number: data?.mobile_number
-            }
-        });
+        // console.log("my form data", data)
+        // router.push({
+        //     pathname: "/auth/verify_otp",
+        //     params: {
+        //         mobile_number: data?.mobile_number
+        //     }
+        // });
 
         try {
+
+            const result = await apiRequest({
+                method: 'POST',
+                endpoint: endPoints.auth.register,
+                data: {
+                    ...data,
+                    user_type: "customer"
+                },
+            });
+
+            console.log("this after login----", result)
 
 
         } catch (err: any) {
 
+            console.log("this err after login----", err)
             // Toast.show({
             //     type: "error",
             //     text1: t("Failed"),
@@ -136,8 +151,8 @@ const RegisterCustomerForm = () => {
                 <InputField control={control} error={errors.mobile_number} keyboardType="phone-pad" autoComplete="tel" iconName="call-outline" label={"Mobile Number"} name="mobile_number" placeholder={"Enter mobile number"} />
                 <InputField control={control} error={errors.first_name} autoCapitalize="words" autoComplete="name" iconName="person-outline" label={"First Name"} name="first_name" placeholder={"Enter First name"} />
                 <InputField control={control} error={errors.last_name} autoCapitalize="words" autoComplete="name" iconName="person-outline" label={"Last Name"} name="last_name" placeholder={"Enter Last name"} />
-                <PasswordInput control={control} name="password" label={"Password"} placeholder={"Enter password"} error={errors.password} />
-                <PasswordInput control={control} name="confirm_password" label={"Confirm Password"} placeholder={"Enter confirm password"} error={errors.confirm_password} />
+                {/* <PasswordInput control={control} name="password" label={"Password"} placeholder={"Enter password"} error={errors.password} />
+                <PasswordInput control={control} name="confirm_password" label={"Confirm Password"} placeholder={"Enter confirm password"} error={errors.confirm_password} /> */}
 
                 <PrimaryButton text={"Get Started"} isLoading={loading} onPress={handleSubmit(onSubmit)} />
             </View>

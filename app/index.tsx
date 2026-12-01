@@ -27,7 +27,7 @@ export default function OnboardingScreen() {
   const isLastSlide = activeIndex === onboardingSlides.length - 1;
 
   function goToLogin() {
-    router.push('/tabs');
+    router.push('/auth/login');
   }
 
   function handleNext() {
