@@ -41,14 +41,14 @@ interface ProfileContextType {
   setDefaultAddress: (id: string) => void;
   setNotification: (key: keyof NotificationPrefs, value: boolean) => void;
   setFamilySize: (size: number) => void;
-  login: () => void;
+  loginProfile: () => void;
   logoutProfile: () => void;
   deleteAccount: () => void;
 }
 
 const ProfileContext = createContext<ProfileContextType | undefined>(undefined);
 
-// Demo data. Replace with the real user once login and your backend are wired up.
+// Demo data. Replace with the real user once loginProfile and your backend are wired up.
 const DEMO_ADDRESSES: Address[] = [
   { id: 'addr-1', label: 'Home', text: 'House 12, Nissing Road, Karnal, Haryana', isDefault: true },
 ];
@@ -118,7 +118,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     setNotifications((prev) => ({ ...prev, [key]: value }));
   }
 
-  function login() {
+  function loginProfile() {
     setIsLoggedIn(true);
   }
 
@@ -152,7 +152,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         deleteAddress,
         setDefaultAddress,
         setNotification,
-        login,
+        loginProfile,
         logoutProfile,
         deleteAccount,
       }}

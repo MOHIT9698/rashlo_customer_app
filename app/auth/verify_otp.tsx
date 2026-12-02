@@ -1,6 +1,7 @@
 import { apiRequest } from "@/api/apiClient";
 import { endPoints } from "@/api/endPoints";
 import { useAuth } from "@/context/AuthContext";
+import { useProfile } from "@/context/ProfileContext";
 import { AuthResponse } from "@/types/auth";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -19,6 +20,7 @@ const VerifyOtpScreen = () => {
     const { mobile_number, purpose } = useLocalSearchParams<{ mobile_number: string, purpose: string }>();
     const { width } = useWindowDimensions();
     const { login } = useAuth();
+    const { loginProfile } = useProfile();
     const otpRef = useRef<OTPTextInput>(null);
     const [otp, setOtp] = useState("");
     const [count, setCount] = useState(RESEND_SECONDS);
@@ -63,7 +65,7 @@ const VerifyOtpScreen = () => {
 
             if (result.status && result.data) {
                 await login(result.data);
-
+                loginProfile();
                 router.replace("/tabs");
             }
             console.log("otp log result ---", result);
