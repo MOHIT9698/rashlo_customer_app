@@ -2,12 +2,12 @@ import { apiRequest } from "@/api/apiClient";
 import { endPoints } from "@/api/endPoints";
 import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
+import { useToast } from "@/context/ToastContext";
 import { AuthResponse } from "@/types/auth";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import OTPTextInput from "react-native-otp-textinput";
-import Toast from "react-native-toast-message";
 import AuthButton from "../../src/components/common_ui/AuthButton";
 import AuthLayout, { AuthHeader } from "../../src/components/common_ui/AuthLayout";
 import { MobileOtp } from "../../src/constants/Icons";
@@ -20,6 +20,7 @@ const VerifyOtpScreen = () => {
     const { mobile_number, purpose } = useLocalSearchParams<{ mobile_number: string, purpose: string }>();
     const { width } = useWindowDimensions();
     const { login } = useAuth();
+    const { showToast } = useToast();
     const { loginProfile } = useProfile();
     const otpRef = useRef<OTPTextInput>(null);
     const [otp, setOtp] = useState("");
@@ -40,12 +41,32 @@ const VerifyOtpScreen = () => {
         return () => clearTimeout(timer);
     }, [count]);
 
-    const handleResend = () => {
+    const handleResend = async () => {
         // TODO: call your "resend OTP" API here
         otpRef.current?.clear(); // an old, wrong code shouldn't stay in the boxes
         setOtp("");
         setError("");
         setCount(RESEND_SECONDS);
+        try {
+            const result = await apiRequest<AuthResponse>({
+                method: "POST",
+                endpoint: endPoints.auth.resendOtp,
+                data: {
+                    mobile_number,
+                    purpose,
+                },
+            });
+
+
+            if (result.status && result.data) {
+                showToast("OTP sent successfully!", "success");
+
+            }
+
+        } catch (err: any) {
+            setError(err?.message ?? "Something went wrong!");
+            showToast(err.message ?? "Something went wrong!", "error");
+        }
     };
 
     const onSubmit = async () => {
@@ -64,30 +85,16 @@ const VerifyOtpScreen = () => {
 
 
             if (result.status && result.data) {
+                const toastMsg = purpose === "register" ? "Register Succesfully!" : "Login Successfully!";
+                showToast(toastMsg, "success");
                 await login(result.data);
                 loginProfile();
                 router.replace("/tabs");
             }
-            console.log("otp log result ---", result);
-
-
-            Toast.show({
-                type: "success",
-                text1: "OTP sent successfully!",
-
-            });
-
-
 
         } catch (err: any) {
-            console.log("otp log err ---", err);
             setError(err?.message ?? "That code didn't work. Please try again.");
-            Toast.show({
-                type: "error",
-                text1: "Failed!",
-                text2: err.message ?? "Something went wrong!",
-
-            });
+            showToast(err?.message ?? "That code didn't work. Please try again.", "error");
         } finally {
             setLoading(false);
         }

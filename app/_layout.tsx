@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { ProfileProvider } from "@/context/ProfileContext";
 import { ShopProvider } from "@/context/ShopContext";
+import { ToastProvider } from "@/context/ToastContext";
 
 import {
   NunitoSans_400Regular,
@@ -21,21 +22,21 @@ function RootNavigator() {
   const pathname = usePathname();
   const router = useRouter();
 
-useEffect(() => {
-  if (isLoading || pathname === '/') {
-    return;
-  }
+  useEffect(() => {
+    if (isLoading || pathname === '/') {
+      return;
+    }
 
-  const isPublicRoute =
-    pathname === '/welcome' ||
-    pathname.startsWith('/auth');
+    const isPublicRoute =
+      pathname === '/welcome' ||
+      pathname.startsWith('/auth');
 
-  if (isAuthenticated && isPublicRoute) {
-    router.replace('/tabs');
-  } else if (!isAuthenticated && !isPublicRoute) {
-    router.replace('/welcome');
-  }
-}, [isAuthenticated, isLoading, pathname]);
+    if (isAuthenticated && isPublicRoute) {
+      router.replace('/tabs');
+    } else if (!isAuthenticated && !isPublicRoute) {
+      router.replace('/welcome');
+    }
+  }, [isAuthenticated, isLoading, pathname]);
 
   if (isLoading) {
     return null;
@@ -70,14 +71,16 @@ export default function RootLayout() {
   }
 
   return (
-    <AuthProvider>
-      <ProfileProvider>
-        <ShopProvider>
-          <CartProvider>
-            <RootNavigator />
-          </CartProvider>
-        </ShopProvider>
-      </ProfileProvider>
-    </AuthProvider>
+    <ToastProvider>
+      <AuthProvider>
+        <ProfileProvider>
+          <ShopProvider>
+            <CartProvider>
+              <RootNavigator />
+            </CartProvider>
+          </ShopProvider>
+        </ProfileProvider>
+      </AuthProvider>
+    </ToastProvider>
   );
 }

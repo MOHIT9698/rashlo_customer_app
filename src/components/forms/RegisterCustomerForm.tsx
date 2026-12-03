@@ -1,12 +1,13 @@
 import { apiRequest } from "@/api/apiClient";
 import { endPoints } from "@/api/endPoints";
+import { useToast } from "@/context/ToastContext";
+import { AuthResponse } from "@/types/auth";
 import { Ionicons } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { StyleSheet, Text, View } from "react-native";
-import Toast from "react-native-toast-message";
 import { RegisterCustomerFormData } from "../../constants/formData";
 import { registerCustomerSchema } from "../../constants/schema";
 import { typography } from "../../constants/theme";
@@ -28,6 +29,7 @@ const RegisterCustomerForm = () => {
         },
     });
     const router = useRouter();
+    const { showToast } = useToast();
     const [loading, setLoading] = useState(false);
     const [serverError, setServerError] = useState("");
 
@@ -36,7 +38,7 @@ const RegisterCustomerForm = () => {
         setServerError(""); // clear any message from a previous attempt
 
         try {
-            const result = await apiRequest({
+            const result = await apiRequest<AuthResponse>({
                 method: "POST",
                 endpoint: endPoints.auth.register,
                 data: {
@@ -45,32 +47,19 @@ const RegisterCustomerForm = () => {
                 },
             });
 
-            console.log("register result:", result);
+            if (result.status && result.data) {
+                showToast("OTP sent successfully!", "success");
 
-            Toast.show({
-                type: "success",
-                text1: "OTP sent successfully!",
-
-            });
-
-            // TODO: decide what happens after a successful registration,
-            // for example sending the user to the OTP screen:
-            setTimeout(() => {
-                router.push({
-                    pathname: "/auth/verify_otp",
-                    params: { mobile_number: data?.mobile_number,purpose:"register" },
-                });
-            }, 2000)
+                setTimeout(() => {
+                    router.push({
+                        pathname: "/auth/verify_otp",
+                        params: { mobile_number: data?.mobile_number, purpose: "register" },
+                    });
+                }, 1000)
+            }
         } catch (err: any) {
-            console.log("register error:", err);
-            // Shown on screen, so the user always knows why nothing happened
-            // setServerError(err?.message ?? "Something went wrong. Please try again.");
-            Toast.show({
-                type: "error",
-                text1: "Failed!",
-                text2: err.message ?? "Something went wrong!",
+            showToast(err.message ?? "Something went wrong!", "error");
 
-            });
         } finally {
             // Runs on success and failure, so the button never stays stuck loading
             setLoading(false);

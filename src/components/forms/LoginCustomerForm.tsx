@@ -1,11 +1,12 @@
 import { apiRequest } from "@/api/apiClient";
 import { endPoints } from "@/api/endPoints";
+import { useToast } from "@/context/ToastContext";
+import { AuthResponse } from "@/types/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { StyleSheet, View } from "react-native";
-import Toast from "react-native-toast-message";
 import { LoginCustomerFormData } from "../../constants/formData";
 import { loginCustomerSchema } from "../../constants/schema";
 import { Colors, typography } from "../../constants/theme";
@@ -24,44 +25,32 @@ const LoginCustomerForm = () => {
         },
     });
     const router = useRouter();
+    const { showToast } = useToast();
     const [loading, setLoading] = useState(false);
 
     const onSubmit = async (data: LoginCustomerFormData) => {
         setLoading(true);
 
         try {
-            const result = await apiRequest({
+            const result = await apiRequest<AuthResponse>({
                 method: "POST",
                 endpoint: endPoints.auth.login,
                 data
             });
 
-            console.log("login result:", result);
+            if (result.status && result.data) {
+                showToast("OTP sent successfully!", "success");
 
-            Toast.show({
-                type: "success",
-                text1: "OTP sent successfully!",
-
-            });
-
-            // TODO: decide what happens after a successful registration,
-            // for example sending the user to the OTP screen:
-            setTimeout(() => {
-                router.push({
-                    pathname: "/auth/verify_otp",
-                    params: { mobile_number: data?.mobile_number, purpose: "login" },
-                });
-            }, 2000)
+                setTimeout(() => {
+                    router.push({
+                        pathname: "/auth/verify_otp",
+                        params: { mobile_number: data?.mobile_number, purpose: "login" },
+                    });
+                }, 1000)
+            }
         } catch (err: any) {
-            console.log("login error:", err);
-            Toast.show({
-                type: "error",
-                text1: "Failed!",
-                text2: err.message ?? "Something went wrong!",
-
-            });
+            showToast(err.message ?? "Something went wrong!", "error");
         } finally {
-            // Runs on success and on failure, so the button never stays stuck loading
             setLoading(false);
         }
     };
