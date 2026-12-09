@@ -16,6 +16,7 @@ import {
 export interface AddressFormValues {
   label: AddressLabel;
   text: string;
+  is_default ?: boolean,
 }
 
 interface AddressFormModalProps {
@@ -32,7 +33,7 @@ const LABELS: { value: AddressLabel; icon: keyof typeof Ionicons.glyphMap }[] = 
   { value: 'Other', icon: 'location-outline' },
 ];
 
-const MIN_ADDRESS_LENGTH = 10;
+const MIN_ADDRESS_LENGTH = 3;
 
 export default function AddressFormModal({
   visible,

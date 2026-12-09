@@ -22,6 +22,11 @@ export interface AuthResponse {
   msg: string;
   data: AuthSession;
 }
+export interface ApiResponse {
+  status: boolean;
+  msg: string;
+  data: AuthSession;
+}
 
 export interface RefreshResponse {
   status: boolean;

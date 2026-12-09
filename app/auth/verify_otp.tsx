@@ -84,7 +84,9 @@ const VerifyOtpScreen = () => {
             });
 
 
+            console.log("token ----" ,result);
             if (result.status && result.data) {
+
                 const toastMsg = purpose === "register" ? "Register Succesfully!" : "Login Successfully!";
                 showToast(toastMsg, "success");
                 await login(result.data);

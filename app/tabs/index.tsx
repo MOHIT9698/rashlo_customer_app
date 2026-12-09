@@ -23,12 +23,11 @@ function getGreeting(): string {
 export default function HomeScreen() {
   const router = useRouter();
   const { cart } = useCart();
-  const { name } = useProfile();
+  const { fullName,name } = useProfile();
   const scrollRef = useRef<ScrollView>(null);
   const categoriesYRef = useRef(0);
 
   const cartCount = cart.reduce((sum, c) => sum + c.count, 0);
-  const firstName = name.trim().split(' ')[0];
 
   function handleShopNow() {
     scrollRef.current?.scrollTo({ y: categoriesYRef.current, animated: true });
@@ -47,7 +46,7 @@ export default function HomeScreen() {
             <View style={{ flex: 1 }}>
               <Text style={styles.greeting}>
                 {getGreeting()}
-                {firstName ? `, ${firstName}` : ''} 👋
+                {name ? `, ${name}` : ''} 👋
               </Text>
               <Text style={styles.headerTitle}>What do you need today?</Text>
             </View>
@@ -56,7 +55,7 @@ export default function HomeScreen() {
               activeOpacity={0.8}
               onPress={() => router.push('/profile')}
             >
-              <Text style={styles.avatarText}>{getInitials(name)}</Text>
+              <Text style={styles.avatarText}>{getInitials(fullName)}</Text>
             </TouchableOpacity>
           </View>
 

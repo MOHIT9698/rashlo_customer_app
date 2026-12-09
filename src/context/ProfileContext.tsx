@@ -1,6 +1,11 @@
+import { apiRequest } from '@/api/apiClient';
+import { endPoints } from '@/api/endPoints';
+import { AddressFormValues } from '@/sections/profile_section/AddressFormModal';
+import { AddressResponse, ProfileApiResponse } from '@/types/profile';
 import { useRouter } from 'expo-router';
-import { createContext, ReactNode, useContext, useState } from 'react';
+import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { useAuth } from './AuthContext';
+import { useToast } from './ToastContext';
 
 export type AddressLabel = 'Home' | 'Work' | 'Other';
 
@@ -9,6 +14,9 @@ export interface Address {
   label: AddressLabel;
   text: string;
   isDefault: boolean;
+  latitude: number,
+  longitude: number,
+
 }
 
 export interface NotificationPrefs {
@@ -16,7 +24,7 @@ export interface NotificationPrefs {
   offers: boolean;
 }
 
-export const MAX_ADDRESSES = 5;
+export const MAX_ADDRESSES = 3;
 export const MAX_FAMILY_SIZE = 15;
 
 export function getInitials(name: string): string {
@@ -29,16 +37,18 @@ export function getInitials(name: string): string {
 
 interface ProfileContextType {
   name: string;
+  lastName: string;
+  fullName: string
   phone: string;
   isLoggedIn: boolean;
   addresses: Address[];
   notifications: NotificationPrefs;
   familySize: number;
-  updateName: (name: string) => void;
-  addAddress: (values: { label: AddressLabel; text: string }) => boolean;
-  updateAddress: (id: string, values: { label: AddressLabel; text: string }) => void;
+  updateName: (name: { f_name: string, l_name: string }) => void;
+  addAddress: (values: { label: AddressLabel; text: string }) => Promise<boolean>;
+  updateAddress: (id: string, values: AddressFormValues) => void;
   deleteAddress: (id: string) => void;
-  setDefaultAddress: (id: string) => void;
+  setDefaultAddress: (id: string, values: { label: AddressLabel; text: string }) => void;
   setNotification: (key: keyof NotificationPrefs, value: boolean) => void;
   setFamilySize: (size: number) => void;
   loginProfile: () => void;
@@ -49,17 +59,20 @@ interface ProfileContextType {
 const ProfileContext = createContext<ProfileContextType | undefined>(undefined);
 
 // Demo data. Replace with the real user once loginProfile and your backend are wired up.
-const DEMO_ADDRESSES: Address[] = [
-  { id: 'addr-1', label: 'Home', text: 'House 12, Nissing Road, Karnal, Haryana', isDefault: true },
-];
+// const DEMO_ADDRESSES: Address[] = [
+//   { id: 'addr-1', label: 'Home', text: 'House 12, Nissing Road, Karnal, Haryana', isDefault: true },
+// ];
 
 export function ProfileProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const { logout } = useAuth();
-  const [name, setName] = useState('Rohit Sharma');
+  const { showToast } = useToast();
+  const { logout, isAuthenticated } = useAuth();
+  const [name, setName] = useState("User");
+  const [lastName, setLastName] = useState("");
+  const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState('+91 98765 43210');
   const [isLoggedIn, setIsLoggedIn] = useState(true);
-  const [addresses, setAddresses] = useState<Address[]>(DEMO_ADDRESSES);
+  const [addresses, setAddresses] = useState<Address[]>([]);
   const [notifications, setNotifications] = useState<NotificationPrefs>({
     orderUpdates: true,
     offers: false,
@@ -72,46 +85,130 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     setFamilySizeState(Math.min(MAX_FAMILY_SIZE, Math.max(1, Math.round(size))));
   }
 
-  function updateName(newName: string) {
-    setName(newName.trim());
+  function updateName(names: { f_name: string, l_name: string }) {
+    setName(names.f_name.trim());
+    setLastName(names.l_name.trim());
+    setFullName(names.f_name.trim() + " " + names.l_name.trim());
+
   }
 
-  // Returns false if the address limit is reached, so the UI can tell the user
-  function addAddress(values: { label: AddressLabel; text: string }): boolean {
-    if (addresses.length >= MAX_ADDRESSES) return false;
-    setAddresses((prev) => [
-      ...prev,
-      {
-        id: `addr-${Date.now()}`,
-        label: values.label,
-        text: values.text.trim(),
-        isDefault: prev.length === 0, // the first address is automatically the default
-      },
-    ]);
-    return true;
-  }
 
-  function updateAddress(id: string, values: { label: AddressLabel; text: string }) {
-    setAddresses((prev) =>
-      prev.map((a) => (a.id === id ? { ...a, label: values.label, text: values.text.trim() } : a))
-    );
-  }
 
-  function deleteAddress(id: string) {
-    setAddresses((prev) => {
-      const removed = prev.find((a) => a.id === id);
-      const remaining = prev.filter((a) => a.id !== id);
-      // If the default address was deleted, promote the first remaining one
-      // so the user is never left with addresses but no default.
-      if (removed?.isDefault && remaining.length > 0) {
-        remaining[0] = { ...remaining[0], isDefault: true };
+
+
+  const fetchAddresses = async () => {
+    try {
+      const result = await apiRequest<AddressResponse>({
+        method: "GET",
+        endpoint: endPoints.address.get,
+      })
+      if (!result?.status || !result?.data) {
+        return;
       }
-      return remaining;
-    });
+      setAddresses(
+        (result.data ?? []).map((address) => ({
+          id: String(address.id),
+          label:
+            address.address_type.toLowerCase() === 'home'
+              ? 'Home'
+              : address.address_type.toLowerCase() === 'work'
+                ? 'Work'
+                : 'Other',
+          text: address.full_address,
+          isDefault: address.is_default,
+          longitude: address.longitude,
+          latitude: address.latitude
+        }))
+      );
+    } catch (err: any) {
+      showToast(err?.message ?? "Failed to fetch address:", "error");
+    }
   }
 
-  function setDefaultAddress(id: string) {
-    setAddresses((prev) => prev.map((a) => ({ ...a, isDefault: a.id === id })));
+  async function addAddress(values: { label: AddressLabel; text: string }): Promise<boolean> {
+    if (addresses.length >= MAX_ADDRESSES) return false;
+    try {
+
+      const result = await apiRequest<ProfileApiResponse>({
+        method: "POST",
+        endpoint: endPoints.address.post,
+        data: {
+          "address_type": values?.label.toLowerCase(),
+          "full_address": values.text,
+          "latitude": 0,
+          "longitude": 0,
+          "is_default": addresses.length === 0
+        }
+      })
+      if (result?.status || result?.data) {
+        showToast(result?.msg ?? "Address added successfully!", "success");
+        fetchAddresses();
+        return true;
+      } else {
+        return false;
+      }
+    } catch (error: any) {
+      showToast(error?.message ?? "Failed to add Address!", "error");
+      return false;
+    }
+
+  }
+
+  async function updateAddress(id: string, values: AddressFormValues) {
+
+    try {
+
+      const result = await apiRequest<ProfileApiResponse>({
+        method: "PATCH",
+        endpoint: endPoints.address.patch(id),
+        data: {
+          "address_type": values?.label.toLowerCase(),
+          "full_address": values.text,
+          "latitude": 0,
+          "longitude": 0,
+          "is_default": values?.is_default ?? true,
+        }
+      })
+      if (result?.status || result?.data) {
+        showToast(result?.msg ?? "Address updated successfully!", "success");
+        fetchAddresses();
+        return true;
+      } else {
+        return false;
+      }
+    } catch (error: any) {
+      showToast(error?.message ?? "Failed to update Address!", "error");
+      return false;
+    }
+
+  }
+
+  async function deleteAddress(id: string) {
+    try {
+
+      const result = await apiRequest<ProfileApiResponse>({
+        method: "DELETE",
+        endpoint: endPoints.address.delete(id),
+      })
+      if (result?.status || result?.data) {
+        showToast(result?.msg ?? "Address deleted successfully!", "success");
+        fetchAddresses();
+        return true;
+      } else {
+        return false;
+      }
+    } catch (error: any) {
+      showToast(error?.message ?? "Failed to delete Address!", "error");
+      return false;
+    }
+  }
+
+  function setDefaultAddress(id: string, values: { label: AddressLabel; text: string }) {
+    const data = {
+      ...values,
+      is_default: true,
+    }
+    updateAddress(id, data)
   }
 
   function setNotification(key: keyof NotificationPrefs, value: boolean) {
@@ -130,16 +227,91 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
 
   function deleteAccount() {
     setName('');
+    setLastName('');
+    setFullName('');
     setPhone('');
     setAddresses([]);
     setNotifications({ orderUpdates: true, offers: false });
     setIsLoggedIn(false);
   }
 
+  const clearProfile = () => {
+    setName('');
+    setLastName('');
+    setFullName(''),
+      setPhone('');
+    setIsLoggedIn(false);
+    setAddresses([]);
+    setFamilySizeState(1);
+    setNotifications({
+      orderUpdates: true,
+      offers: false,
+    });
+  };
+
+  const fetchProfile = async () => {
+    try {
+
+      const result = await apiRequest<ProfileApiResponse>({
+        method: "GET",
+        endpoint: endPoints.profile.get,
+      })
+      // Add your API client call here.
+      // It should return the ProfileApiResponse.
+
+      if (!result?.status || !result?.data) {
+        clearProfile();
+        return;
+      }
+
+      const profile = result.data;
+
+      setName(
+        profile.first_name ?? ''.trim()
+      );
+      setLastName(profile.last_name ?? ''.trim())
+      setFullName(
+        `${profile.first_name ?? ''} ${profile.last_name ?? ''}`.trim()
+      );
+
+      setPhone(profile.mobile_number ?? '');
+
+      setIsLoggedIn(true);
+
+      setAddresses(
+        (profile.addresses ?? []).map((address) => ({
+          id: String(address.id),
+          label:
+            address.address_type.toLowerCase() === 'home'
+              ? 'Home'
+              : address.address_type.toLowerCase() === 'work'
+                ? 'Work'
+                : 'Other',
+          text: address.full_address,
+          isDefault: address.is_default,
+          longitude: address.longitude,
+          latitude: address.latitude
+        }))
+      );
+    } catch (error: any) {
+      showToast(error?.message ?? "Failed to fetch profile:", "error");
+    }
+  };
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchProfile();
+    } else {
+      clearProfile();
+    }
+  }, [isAuthenticated]);
+
   return (
     <ProfileContext.Provider
       value={{
         name,
+        lastName,
+        fullName,
         phone,
         isLoggedIn,
         addresses,

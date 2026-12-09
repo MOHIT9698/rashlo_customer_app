@@ -1,12 +1,16 @@
+import { apiRequest } from '@/api/apiClient';
+import { endPoints } from '@/api/endPoints';
 import AnimatedScreen from '@/components/animated_screen/AnimatedScreen';
 import { orders } from '@/constants/ordersData';
 import { getShopById } from '@/constants/shops';
 import { useCart } from '@/context/CartContext';
 import { Address, AddressLabel, getInitials, MAX_ADDRESSES, useProfile } from '@/context/ProfileContext';
 import { useShop } from '@/context/ShopContext';
+import { useToast } from '@/context/ToastContext';
 import AddressFormModal, { AddressFormValues } from '@/sections/profile_section/AddressFormModal';
 import ProfileEditModal from '@/sections/profile_section/ProfileEditModal';
 import { ProfileSection, SettingRow } from '@/sections/profile_section/ProfileSection';
+import { ApiResponse } from '@/types/auth';
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
@@ -66,6 +70,8 @@ export default function ProfileScreen() {
   const router = useRouter();
   const {
     name,
+    lastName,
+    fullName,
     phone,
     isLoggedIn,
     addresses,
@@ -81,6 +87,7 @@ export default function ProfileScreen() {
   } = useProfile();
   const { trustedShopId, setTrustedShopId } = useShop();
   const { addToCart, clearCart } = useCart();
+  const { showToast } = useToast();
 
   const [editProfileVisible, setEditProfileVisible] = useState(false);
   const [addressModal, setAddressModal] = useState<
@@ -116,12 +123,31 @@ export default function ProfileScreen() {
 
   // ---------- Handlers ----------
 
-  function handleSaveProfile(newName: string) {
-    updateName(newName);
-    setEditProfileVisible(false);
+  async function handleSaveProfile(newName: { f_name: string, l_name: string }) {
+    try {
+
+      const result = await apiRequest<ApiResponse>({
+        method: "PATCH",
+        endpoint: endPoints.profile.update,
+        data: {
+          first_name: newName.f_name,
+          last_name: newName.l_name
+        }
+      })
+
+      if (result.status) {
+        showToast(result?.msg ?? "Profile updated successfully.", "success");
+        updateName(newName);
+        setEditProfileVisible(false);
+      }
+
+
+    } catch (error: any) {
+      showToast(error?.message ?? "something went wrong!", "error");
+    }
   }
 
-  function handleSaveAddress(values: AddressFormValues) {
+  async function handleSaveAddress(values: AddressFormValues) {
     if (!addressModal) return;
     if (addressModal.mode === 'add') {
       const added = addAddress(values);
@@ -217,8 +243,8 @@ export default function ProfileScreen() {
         style: 'destructive',
         onPress: () => {
           logoutProfile();
-          
-          
+
+
         },
       },
     ]);
@@ -263,11 +289,11 @@ export default function ProfileScreen() {
           {/* Header */}
           <View style={styles.headerCard}>
             <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{getInitials(name)}</Text>
+              <Text style={styles.avatarText}>{getInitials(fullName)}</Text>
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.name} numberOfLines={1}>
-                {name || 'Add your name'}
+                {fullName || 'Add your name'}
               </Text>
               <Text style={styles.phone}>{phone}</Text>
             </View>
@@ -364,7 +390,7 @@ export default function ProfileScreen() {
                   <Text style={styles.addressText}>{address.text}</Text>
                   <View style={styles.addressActions}>
                     {!address.isDefault && (
-                      <TouchableOpacity onPress={() => setDefaultAddress(address.id)}>
+                      <TouchableOpacity onPress={() => setDefaultAddress(address?.id,address)}>
                         <Text style={styles.actionLink}>Set as default</Text>
                       </TouchableOpacity>
                     )}
@@ -485,7 +511,8 @@ export default function ProfileScreen() {
 
         <ProfileEditModal
           visible={editProfileVisible}
-          initialName={name}
+          initialFirstName={name}
+          initialLastName={lastName}
           phone={phone}
           onClose={() => setEditProfileVisible(false)}
           onSave={handleSaveProfile}
