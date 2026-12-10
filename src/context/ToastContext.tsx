@@ -1,19 +1,20 @@
 
 import React, {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useRef,
-    useState,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
 } from "react";
 
 import {
-    Animated,
-    Easing,
-    StyleSheet,
-    Text,
-    View,
+  Animated,
+  Easing,
+  PanResponder,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
@@ -86,6 +87,75 @@ export function ToastProvider({
     []
   );
 
+  const dismissToast = useCallback(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+
+    Animated.parallel([
+      Animated.timing(translateY, {
+        toValue: -100,
+        duration: 250,
+        easing: Easing.in(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.timing(opacity, {
+        toValue: 0,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+      Animated.timing(scale, {
+        toValue: 0.95,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+    ]).start(({ finished }) => {
+      if (finished) {
+        setToast(null);
+      }
+    });
+  }, [translateY, opacity, scale]);
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gesture) => {
+        return (
+          gesture.dy < -8 &&
+          Math.abs(gesture.dy) > Math.abs(gesture.dx)
+        );
+      },
+
+      onPanResponderMove: (_, gesture) => {
+        // Allow only upward movement
+        translateY.setValue(Math.min(0, gesture.dy));
+      },
+
+      onPanResponderRelease: (_, gesture) => {
+        if (gesture.dy < -50 || gesture.vy < -0.5) {
+          dismissToast();
+        } else {
+          // Return toast to its original position
+          Animated.spring(translateY, {
+            toValue: 0,
+            friction: 7,
+            tension: 80,
+            useNativeDriver: true,
+          }).start();
+        }
+      },
+
+      onPanResponderTerminate: () => {
+        Animated.spring(translateY, {
+          toValue: 0,
+          friction: 7,
+          tension: 80,
+          useNativeDriver: true,
+        }).start();
+      },
+    })
+  ).current;
+
   useEffect(() => {
     if (!toast) return;
 
@@ -114,27 +184,7 @@ export function ToastProvider({
     ]).start();
 
     timerRef.current = setTimeout(() => {
-      Animated.parallel([
-        Animated.timing(translateY, {
-          toValue: -25,
-          duration: 250,
-          useNativeDriver: true,
-        }),
-        Animated.timing(opacity, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-        Animated.timing(scale, {
-          toValue: 0.97,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-      ]).start(({ finished }) => {
-        if (finished) {
-          setToast(null);
-        }
-      });
+      dismissToast();
     }, TOAST_DURATION);
 
     return () => {
@@ -142,8 +192,7 @@ export function ToastProvider({
         clearTimeout(timerRef.current);
       }
     };
-  }, [toast, translateY, opacity, scale]);
-
+  }, [toast, translateY, opacity, scale, dismissToast]);
   const config = toast ? toastConfig[toast.type] : null;
 
   return (
@@ -157,6 +206,7 @@ export function ToastProvider({
             style={styles.container}
           >
             <Animated.View
+              {...panResponder.panHandlers}
               style={[
                 styles.toast,
                 {

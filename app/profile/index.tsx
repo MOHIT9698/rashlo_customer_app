@@ -523,7 +523,7 @@ export default function ProfileScreen() {
           mode={addressModal?.mode ?? 'add'}
           initialValues={
             addressModal?.mode === 'edit'
-              ? { label: addressModal.address.label, text: addressModal.address.text }
+              ?  addressModal.address 
               : undefined
           }
           onClose={() => setAddressModal(null)}

@@ -65,13 +65,19 @@ export const setSessionExpiredHandler = (
 };
 
 // Clear the session only when it is genuinely invalid.
+let isExpiringSession = false;
+
 const expireSession = async () => {
+  if (isExpiringSession) return;
+
+  isExpiringSession = true;
   authToken = null;
 
   try {
     await SecureStore.deleteItemAsync(AUTH_STORAGE_KEY);
   } finally {
     onSessionExpired?.();
+    isExpiringSession = false;
   }
 };
 
@@ -180,9 +186,17 @@ api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
     const originalRequest = error.config as RetryConfig | undefined;
+    const status = error.response?.status;
 
+    // LOGOUT whenever any API returns 403
+    if (status === 403) {
+      await expireSession();
+      return Promise.reject(error);
+    }
+
+    // Handle expired access token (401)
     if (
-      error.response?.status !== 401 ||
+      status !== 401 ||
       !originalRequest ||
       originalRequest._retry
     ) {
@@ -204,8 +218,9 @@ api.interceptors.response.use(
 
     originalRequest._retry = true;
 
-    // Another request may already have refreshed the token.
-    const requestHeader = originalRequest.headers.get("Authorization");
+    const requestHeader =
+      originalRequest.headers.get("Authorization");
+
     const requestToken =
       typeof requestHeader === "string"
         ? requestHeader.replace(/^Bearer\s+/i, "")

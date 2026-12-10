@@ -125,7 +125,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  async function addAddress(values: { label: AddressLabel; text: string }): Promise<boolean> {
+  async function addAddress(values: AddressFormValues): Promise<boolean> {
     if (addresses.length >= MAX_ADDRESSES) return false;
     try {
 
@@ -135,8 +135,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         data: {
           "address_type": values?.label.toLowerCase(),
           "full_address": values.text,
-          "latitude": 0,
-          "longitude": 0,
+          latitude: values.latitude,
+          longitude: values.longitude,
           "is_default": addresses.length === 0
         }
       })
@@ -164,8 +164,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         data: {
           "address_type": values?.label.toLowerCase(),
           "full_address": values.text,
-          "latitude": 0,
-          "longitude": 0,
+          latitude: values.latitude,
+          longitude: values.longitude,
           "is_default": values?.is_default ?? true,
         }
       })
