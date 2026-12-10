@@ -27,17 +27,17 @@ export default function CartScreen() {
   const totalPacks = cart.reduce((sum, c) => sum + c.count, 0);
 
   function handleIncrement(item: CartEntry) {
-    updateCartItem(item.id, { count: item.count + 1 });
+    updateCartItem(item.cartItemId, { count: item.count + 1 });
   }
 
   function handleDecrement(item: CartEntry) {
     if (item.count <= 1) {
       // Decrementing the last unit removes the line — this mirrors how most
       // shopping apps behave, so it doesn't need a confirmation dialog.
-      removeFromCart(item.id);
+      removeFromCart(item.cartItemId);
       return;
     }
-    updateCartItem(item.id, { count: item.count - 1 });
+    updateCartItem(item.cartItemId, { count: item.count - 1 });
   }
 
   function handleDeletePress(item: CartEntry) {
@@ -49,7 +49,7 @@ export default function CartScreen() {
       `Remove "${item.itemName}" from your cart?`,
       [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Remove', style: 'destructive', onPress: () => removeFromCart(item.id) },
+        { text: 'Remove', style: 'destructive', onPress: () => removeFromCart(item.cartItemId) },
       ]
     );
   }
@@ -68,7 +68,7 @@ export default function CartScreen() {
 
   function handleSaveEdit(values: ItemFormValues) {
     if (!editingItem) return;
-    updateCartItem(editingItem.id, {
+    updateCartItem(editingItem.cartItemId, {
       itemName: values.name,
       brand: values.brand || undefined,
       quantity: values.quantity,
@@ -93,7 +93,7 @@ export default function CartScreen() {
         ) : (
           <FlatList
             data={cart}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item) => item.cartItemId}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
             renderItem={({ item }) => (
@@ -119,7 +119,9 @@ export default function CartScreen() {
           </TouchableOpacity>
 
           {cart.length > 0 && (
-            <TouchableOpacity style={styles.placeOrderButton} activeOpacity={0.85}>
+            <TouchableOpacity
+              onPress={() => router.push('/checkout')}
+              style={styles.placeOrderButton} activeOpacity={0.85}>
               <Text style={styles.placeOrderText}>Place Order</Text>
             </TouchableOpacity>
           )}
@@ -138,10 +140,10 @@ export default function CartScreen() {
           initialValues={
             editingItem
               ? {
-                  name: editingItem.itemName,
-                  brand: editingItem.brand ?? '',
-                  quantity: editingItem.quantity,
-                }
+                name: editingItem.itemName,
+                brand: editingItem.brand ?? '',
+                quantity: editingItem.quantity,
+              }
               : undefined
           }
           onClose={() => setEditingItem(null)}

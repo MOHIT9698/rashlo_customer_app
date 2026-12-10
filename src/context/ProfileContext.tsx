@@ -120,6 +120,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
           latitude: address.latitude
         }))
       );
+
     } catch (err: any) {
       showToast(err?.message ?? "Failed to fetch address:", "error");
     }

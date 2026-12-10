@@ -53,6 +53,7 @@ function RootNavigator() {
       />
       <Stack.Screen name="order/[id]" />
       <Stack.Screen name="profile" />
+      <Stack.Screen name="checkout" />
     </Stack>
   );
 }

@@ -1,21 +1,22 @@
+
 import { createContext, ReactNode, useContext, useState } from 'react';
 
 export interface CartEntry {
-  id: string;            // unique line id in the cart
-  itemId: string;        // references CategoryItem.id from the catalog
-  itemName: string;      // copied at add-time so it's editable independently later
+  cartItemId: string;       // Temporary frontend-generated unique ID
+  itemId: string;           // Backend/catalog item ID
+  itemName: string;
   categoryId: string;
-  brand?: string;        // undefined for items with no brand options
-  quantity: string;      // e.g. "1kg", "500ml"
-  count: number;    
-  isCustom?:boolean;     // number of packs of this exact item+brand+quantity
+  brand?: string;
+  quantity: string;
+  count: number;
+  isCustom?: boolean;
 }
 
 interface CartContextType {
   cart: CartEntry[];
-  addToCart: (entry: Omit<CartEntry, 'id' | 'count'>) => void;
-  updateCartItem: (id: string, updates: Partial<CartEntry>) => void;
-  removeFromCart: (id: string) => void;
+  addToCart: (entry: Omit<CartEntry, 'cartItemId' | 'count'>) => void;
+  updateCartItem: (cartItemId: string, updates: Partial<CartEntry>) => void;
+  removeFromCart: (cartItemId: string) => void;
   clearCart: () => void;
 }
 
@@ -24,11 +25,8 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartEntry[]>([]);
 
-  function addToCart(entry: Omit<CartEntry, 'id' | 'count'>) {
+  function addToCart(entry: Omit<CartEntry, 'cartItemId' | 'count'>) {
     setCart((prev) => {
-      // Real-world case: user adds the exact same item+brand+quantity twice
-      // (e.g. adds "Wheat Atta / Aashirvaad / 5kg" again later) — bump the
-      // pack count instead of creating a confusing duplicate line.
       const existingIndex = prev.findIndex(
         (c) =>
           c.itemId === entry.itemId &&
@@ -38,10 +36,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       if (existingIndex !== -1) {
         const updated = [...prev];
+
         updated[existingIndex] = {
           ...updated[existingIndex],
           count: updated[existingIndex].count + 1,
         };
+
         return updated;
       }
 
@@ -49,19 +49,28 @@ export function CartProvider({ children }: { children: ReactNode }) {
         ...prev,
         {
           ...entry,
-          id: `${entry.itemId}-${Date.now()}`,
+          cartItemId: `cart-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
           count: 1,
         },
       ];
     });
   }
 
-  function updateCartItem(id: string, updates: Partial<CartEntry>) {
-    setCart((prev) => prev.map((c) => (c.id === id ? { ...c, ...updates } : c)));
+  function updateCartItem(
+    cartItemId: string,
+    updates: Partial<CartEntry>
+  ) {
+    setCart((prev) =>
+      prev.map((c) =>
+        c.cartItemId === cartItemId ? { ...c, ...updates } : c
+      )
+    );
   }
 
-  function removeFromCart(id: string) {
-    setCart((prev) => prev.filter((c) => c.id !== id));
+  function removeFromCart(cartItemId: string) {
+    setCart((prev) =>
+      prev.filter((c) => c.cartItemId !== cartItemId)
+    );
   }
 
   function clearCart() {
@@ -69,7 +78,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <CartContext.Provider value={{ cart, addToCart, updateCartItem, removeFromCart, clearCart }}>
+    <CartContext.Provider
+      value={{
+        cart,
+        addToCart,
+        updateCartItem,
+        removeFromCart,
+        clearCart,
+      }}
+    >
       {children}
     </CartContext.Provider>
   );
@@ -77,6 +94,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
 export function useCart() {
   const ctx = useContext(CartContext);
-  if (!ctx) throw new Error('useCart must be used inside a CartProvider');
+
+  if (!ctx) {
+    throw new Error('useCart must be used inside a CartProvider');
+  }
+
   return ctx;
 }

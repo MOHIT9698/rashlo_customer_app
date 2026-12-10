@@ -15,5 +15,8 @@ export const endPoints = {
         post: "/customer/addresses",
         patch: (address_id: string) => `/customer/addresses/${address_id}`,
         delete: (address_id: string) => `/customer/addresses/${address_id}`
+    },
+    order: {
+        post: "/customer/orders",
     }
 }
