@@ -1,3 +1,4 @@
+import { confirmAction } from '@/utils/confirm';
 import { apiRequest } from '@/api/apiClient';
 import { endPoints } from '@/api/endPoints';
 import AnimatedScreen from '@/components/animated_screen/AnimatedScreen';
@@ -27,6 +28,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import GradientFill from '@/components/common_ui/GradientFill';
 
 // TODO: replace these placeholders with your real support details and policy pages
 const SUPPORT_WHATSAPP_NUMBER = '919876543210'; // country code + number, no "+" or spaces
@@ -113,7 +115,7 @@ export default function ProfileScreen() {
             style={styles.primaryButton}
             activeOpacity={0.85}
             onPress={() => router.replace('/auth/login')}
-          >
+          ><GradientFill />
             <Text style={styles.primaryButtonText}>Login</Text>
           </TouchableOpacity>
         </View>
@@ -170,10 +172,9 @@ export default function ProfileScreen() {
           ? '\n\nThis is your only address, so shop suggestions will need a new one.'
           : '';
 
-    Alert.alert('Delete address?', `Remove your ${address.label} address?${extra}`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => deleteAddress(address.id) },
-    ]);
+    confirmAction('Delete address?', `Remove your ${address.label} address?${extra}`, 'Delete', () =>
+      deleteAddress(address.id)
+    );
   }
 
   function handleReorder() {
@@ -184,14 +185,11 @@ export default function ProfileScreen() {
         ? `\n\nNote: this order was from ${lastDelivered.shopName}, but your trusted shop is ${trustedShop.name}.`
         : '';
 
-    Alert.alert(
+    confirmAction(
       'Reorder this?',
       `Add ${itemCount} ${itemCount === 1 ? 'item' : 'items'} from your ${lastDelivered.date.split(',')[0]} order to your cart? You can edit everything in the cart.${shopMismatch}`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Add to cart',
-          onPress: () => {
+      'Add to cart',
+      () => {
             lastDelivered.items.forEach((item) => {
               for (let i = 0; i < item.qty; i++) {
                 addToCart({
@@ -204,9 +202,7 @@ export default function ProfileScreen() {
               }
             });
             router.push('/tabs/cart');
-          },
-        },
-      ]
+      }
     );
   }
 
@@ -236,45 +232,21 @@ export default function ProfileScreen() {
   }
 
   function handleLogout() {
-    Alert.alert('Log out?', 'Your cart will stay saved on this device.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Log out',
-        style: 'destructive',
-        onPress: () => {
-          logoutProfile();
-
-
-        },
-      },
-    ]);
+    confirmAction('Log out?', 'Your cart will stay saved on this device.', 'Log out', () => logoutProfile());
   }
 
   function handleDeleteAccount() {
-    Alert.alert(
+    confirmAction(
       'Delete account?',
       'This permanently deletes your profile, addresses and saved shop. This cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Continue',
-          style: 'destructive',
-          onPress: () =>
-            Alert.alert('Are you absolutely sure?', 'Everything will be removed right away.', [
-              { text: 'Keep my account', style: 'cancel' },
-              {
-                text: 'Delete forever',
-                style: 'destructive',
-                onPress: () => {
-                  deleteAccount();
-                  clearCart();
-                  setTrustedShopId(null);
-                  router.replace('/');
-                },
-              },
-            ]),
-        },
-      ]
+      'Continue',
+      () =>
+        confirmAction('Are you absolutely sure?', 'Everything will be removed right away.', 'Delete forever', () => {
+          deleteAccount();
+          clearCart();
+          setTrustedShopId(null);
+          router.replace('/');
+        })
     );
   }
 
@@ -288,7 +260,7 @@ export default function ProfileScreen() {
 
           {/* Header */}
           <View style={styles.headerCard}>
-            <View style={styles.avatar}>
+            <View style={styles.avatar}><GradientFill />
               <Text style={styles.avatarText}>{getInitials(fullName)}</Text>
             </View>
             <View style={{ flex: 1 }}>
@@ -302,7 +274,7 @@ export default function ProfileScreen() {
               activeOpacity={0.8}
               onPress={() => setEditProfileVisible(true)}
             >
-              <Ionicons name="pencil" size={14} color="#3E9142" />
+              <Ionicons name="pencil" size={14} color="#F4511E" />
               <Text style={styles.editButtonText}>Edit</Text>
             </TouchableOpacity>
           </View>
@@ -320,7 +292,7 @@ export default function ProfileScreen() {
                       {trustedShop.name}
                     </Text>
                     {trustedShop.verified && (
-                      <Ionicons name="checkmark-circle" size={15} color="#3E9142" />
+                      <Ionicons name="checkmark-circle" size={15} color="#F4511E" />
                     )}
                   </View>
                   <Text style={styles.shopAddress} numberOfLines={1}>
@@ -379,7 +351,7 @@ export default function ProfileScreen() {
               addresses.map((address) => (
                 <View key={address.id} style={styles.addressBlock}>
                   <View style={styles.addressTop}>
-                    <Ionicons name={ADDRESS_ICONS[address.label]} size={16} color="#3E9142" />
+                    <Ionicons name={ADDRESS_ICONS[address.label]} size={16} color="#F4511E" />
                     <Text style={styles.addressLabel}>{address.label}</Text>
                     {address.isDefault && (
                       <View style={styles.defaultBadge}>
@@ -424,7 +396,7 @@ export default function ProfileScreen() {
                   value={notifications.orderUpdates}
                   onValueChange={(v) => setNotification('orderUpdates', v)}
                   trackColor={{ false: '#D9D9D9', true: '#9ED39F' }}
-                  thumbColor={notifications.orderUpdates ? '#3E9142' : '#FFFFFF'}
+                  thumbColor={notifications.orderUpdates ? '#F4511E' : '#FFFFFF'}
                 />
               }
             />
@@ -437,7 +409,7 @@ export default function ProfileScreen() {
                   value={notifications.offers}
                   onValueChange={(v) => setNotification('offers', v)}
                   trackColor={{ false: '#D9D9D9', true: '#9ED39F' }}
-                  thumbColor={notifications.offers ? '#3E9142' : '#FFFFFF'}
+                  thumbColor={notifications.offers ? '#F4511E' : '#FFFFFF'}
                 />
               }
             />
@@ -565,11 +537,11 @@ const styles = StyleSheet.create({
       android: { elevation: 1 },
     }),
   },
-  avatar: {
+  avatar: { overflow: 'hidden',
     width: 58,
     height: 58,
     borderRadius: 29,
-    backgroundColor: '#3E9142',
+    backgroundColor: '#F4511E',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -585,7 +557,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
   },
-  editButtonText: { fontSize: 12, fontWeight: '700', color: '#3E9142' },
+  editButtonText: { fontSize: 12, fontWeight: '700', color: '#F4511E' },
 
   shopBlock: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
   shopIconWrap: {
@@ -599,7 +571,7 @@ const styles = StyleSheet.create({
   shopNameRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   shopName: { fontSize: 14, fontWeight: '700', color: '#1A1A1A', flexShrink: 1 },
   shopAddress: { fontSize: 11, color: '#8A8A8A', marginTop: 2 },
-  changeLink: { fontSize: 12, fontWeight: '700', color: '#3E9142' },
+  changeLink: { fontSize: 12, fontWeight: '700', color: '#F4511E' },
 
   addressBlock: { padding: 14 },
   addressTop: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -610,10 +582,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2,
   },
-  defaultBadgeText: { fontSize: 10, fontWeight: '700', color: '#3E9142' },
+  defaultBadgeText: { fontSize: 10, fontWeight: '700', color: '#F4511E' },
   addressText: { fontSize: 13, color: '#6B6B6B', marginTop: 6, lineHeight: 18 },
   addressActions: { flexDirection: 'row', gap: 18, marginTop: 10 },
-  actionLink: { fontSize: 12, fontWeight: '700', color: '#3E9142' },
+  actionLink: { fontSize: 12, fontWeight: '700', color: '#F4511E' },
   emptyAddress: { padding: 16 },
   emptyAddressTitle: { fontSize: 14, fontWeight: '700', color: '#1A1A1A' },
   emptyAddressText: { fontSize: 12, color: '#8A8A8A', marginTop: 3 },
@@ -643,8 +615,8 @@ const styles = StyleSheet.create({
   guestIcon: { fontSize: 52, marginBottom: 12 },
   guestTitle: { fontSize: 18, fontWeight: '700', color: '#1A1A1A', marginBottom: 6 },
   guestSubtitle: { fontSize: 13, color: '#8A8A8A', textAlign: 'center', marginBottom: 22 },
-  primaryButton: {
-    backgroundColor: '#3E9142',
+  primaryButton: { overflow: 'hidden',
+    backgroundColor: '#F4511E',
     borderRadius: 14,
     paddingHorizontal: 40,
     paddingVertical: 13,

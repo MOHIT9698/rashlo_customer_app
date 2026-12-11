@@ -1,14 +1,18 @@
 import AnimatedScreen from '@/components/animated_screen/AnimatedScreen';
 import ItemFormModal, { ItemFormValues } from '@/components/item_form_modal/ItemFormModal';
 import { getCategoryById } from '@/constants/Rashancategories';
-import { Colors } from '@/constants/theme';
+import BrandBadge from '@/components/common_ui/BrandBadge';
+import { categoryImages } from '@/constants/categoryImages';
+import { itemImages } from '@/constants/itemImages';
+import { Colors, typography } from '@/constants/theme';
+import { confirmAction } from '@/utils/confirm';
 import { CartEntry, useCart } from '@/context/CartContext';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-  Alert,
   FlatList,
+  Image,
   Platform,
   StyleSheet,
   Text,
@@ -16,6 +20,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import GradientFill from '@/components/common_ui/GradientFill';
 
 export default function CartScreen() {
   const router = useRouter();
@@ -44,13 +49,8 @@ export default function CartScreen() {
     // The dedicated delete button is a more deliberate action than the
     // stepper, so it's worth a confirmation — protects against an
     // accidental tap wiping out a whole line (especially count > 1).
-    Alert.alert(
-      'Remove item?',
-      `Remove "${item.itemName}" from your cart?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Remove', style: 'destructive', onPress: () => removeFromCart(item.cartItemId) },
-      ]
+    confirmAction('Remove item?', `Remove "${item.itemName}" from your cart?`, 'Remove', () =>
+      removeFromCart(item.cartItemId)
     );
   }
 
@@ -60,6 +60,7 @@ export default function CartScreen() {
       itemName: values.name,
       categoryId: 'custom',
       brand: values.brand || undefined,
+      brandIsCustom: !!values.brand,
       quantity: values.quantity,
       isCustom: true,
     });
@@ -121,7 +122,7 @@ export default function CartScreen() {
           {cart.length > 0 && (
             <TouchableOpacity
               onPress={() => router.push('/checkout')}
-              style={styles.placeOrderButton} activeOpacity={0.85}>
+              style={styles.placeOrderButton} activeOpacity={0.85}><GradientFill />
               <Text style={styles.placeOrderText}>Place Order</Text>
             </TouchableOpacity>
           )}
@@ -168,14 +169,19 @@ function CartCard({
   onDelete: () => void;
 }) {
   const category = getCategoryById(item.categoryId);
-  const icon = category?.icon ?? '📦';
+  // Item picture first, then the category tile; a typed-in item gets a plain icon.
+  const picture = itemImages[item.itemId] ?? categoryImages[item.categoryId];
 
   return (
     <View style={styles.card}>
       <View style={styles.cardTop}>
-        <View style={styles.iconWrap}>
-          <Text style={styles.iconText}>{icon}</Text>
-        </View>
+        {picture ? (
+          <Image source={picture} style={styles.itemImage} />
+        ) : (
+          <View style={styles.iconWrap}>
+            <Ionicons name={item.isCustom ? 'create-outline' : 'basket-outline'} size={22} color={Colors.primary} />
+          </View>
+        )}
 
         <View style={{ flex: 1 }}>
           <View style={styles.nameRow}>
@@ -189,10 +195,17 @@ function CartCard({
             )}
           </View>
 
-          <Text style={styles.metaText} numberOfLines={1}>
-            {item.brand ? `${item.brand} · ` : ''}
-            {item.quantity}
-          </Text>
+          <View style={styles.metaRow}>
+            {item.brand ? (
+              <>
+                <BrandBadge name={item.brand} size={18} kind={item.brandIsCustom ? 'custom' : 'listed'} />
+                <Text style={styles.metaText} numberOfLines={1}>{item.brand}</Text>
+                <Text style={styles.metaDot}>·</Text>
+              </>
+            ) : null}
+            <Text style={styles.metaText}>{item.quantity}</Text>
+          </View>
+          {category ? <Text style={styles.categoryText}>{category.name}</Text> : null}
         </View>
 
         <TouchableOpacity onPress={onEdit} style={styles.iconButton} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
@@ -229,7 +242,7 @@ function EmptyCart({ onBrowse }: { onBrowse: () => void }) {
       <Text style={styles.emptySubtitle}>
         Browse categories to start adding items, or add something custom.
       </Text>
-      <TouchableOpacity style={styles.browseButton} activeOpacity={0.85} onPress={onBrowse}>
+      <TouchableOpacity style={styles.browseButton} activeOpacity={0.85} onPress={onBrowse}><GradientFill />
         <Text style={styles.browseButtonText}>Browse Categories</Text>
       </TouchableOpacity>
     </View>
@@ -237,7 +250,7 @@ function EmptyCart({ onBrowse }: { onBrowse: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#F6F7F9' },
+  safeArea: { flex: 1, backgroundColor: Colors.background },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -246,10 +259,10 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#EFEFEF',
+    borderBottomColor: Colors.border,
   },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#1A1A1A' },
-  headerCount: { fontSize: 13, color: '#8A8A8A', fontWeight: '600' },
+  headerTitle: { fontSize: 18, fontFamily: typography.bold, color: Colors.textPrimary },
+  headerCount: { fontSize: 13, color: Colors.textSecondary, fontFamily: typography.semibold },
   listContent: { padding: 16, paddingBottom: 8 },
 
   card: {
@@ -268,34 +281,38 @@ const styles = StyleSheet.create({
     }),
   },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  itemImage: { width: 56, height: 56, borderRadius: 14 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 },
+  metaDot: { color: Colors.textSecondary, fontSize: 12 },
+  categoryText: { fontFamily: typography.regular, fontSize: 11, color: '#A0A8B4', marginTop: 2 },
   iconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#F6F7F9',
+    width: 56,
+    height: 56,
+    borderRadius: 14,
+    backgroundColor: Colors.background,
     alignItems: 'center',
     justifyContent: 'center',
   },
   iconText: { fontSize: 18 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  itemName: { fontSize: 15, fontWeight: '600', color: '#1A1A1A', flexShrink: 1 },
+  itemName: { fontSize: 15, fontFamily: typography.semibold, color: Colors.textPrimary, flexShrink: 1 },
   customBadge: {
-    backgroundColor: '#FFF3E0',
+    backgroundColor: Colors.secondaryTint,
     borderRadius: 8,
     paddingHorizontal: 6,
     paddingVertical: 2,
   },
-  customBadgeText: { fontSize: 9, fontWeight: '700', color: '#E8A33D' },
-  metaText: { fontSize: 12, color: '#8A8A8A', marginTop: 2 },
+  customBadgeText: { fontSize: 9, fontFamily: typography.bold, color: Colors.secondary },
+  metaText: { fontFamily: typography.regular, fontSize: 12, color: Colors.textSecondary, flexShrink: 1 },
   iconButton: { padding: 4 },
 
   divider: { height: 1, backgroundColor: '#F0F0F0', marginVertical: 12 },
   cardBottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  packLabel: { fontSize: 12, color: '#8A8A8A' },
+  packLabel: { fontSize: 12, color: Colors.textSecondary },
   stepper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E8F1FC',
+    backgroundColor: Colors.primaryTint,
     borderRadius: 20,
     paddingHorizontal: 4,
   },
@@ -307,8 +324,8 @@ const styles = StyleSheet.create({
   },
   stepperValue: {
     fontSize: 14,
-    fontWeight: '700',
-    color: '#1A1A1A',
+    fontFamily: typography.bold,
+    color: Colors.textPrimary,
     minWidth: 22,
     textAlign: 'center',
   },
@@ -318,7 +335,7 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
-    borderTopColor: '#EFEFEF',
+    borderTopColor: Colors.border,
   },
   addCustomButton: {
     flexDirection: 'row',
@@ -331,24 +348,29 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     borderStyle: 'dashed',
   },
-  addCustomButtonText: { color: Colors.primary, fontSize: 14, fontWeight: '700' },
-  placeOrderButton: {
+  addCustomButtonText: { color: Colors.primary, fontSize: 14, fontFamily: typography.bold },
+  placeOrderButton: { overflow: 'hidden',
     backgroundColor: Colors.primary,
     borderRadius: 14,
     paddingVertical: 15,
     alignItems: 'center',
+    ...Platform.select({
+      ios: { shadowColor: Colors.primary, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.25, shadowRadius: 10 },
+      android: { elevation: 3 },
+      default: { boxShadow: '0 6px 16px rgba(244,81,30,0.25)' },
+    }),
   },
-  placeOrderText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
+  placeOrderText: { color: '#FFFFFF', fontSize: 15, fontFamily: typography.bold },
 
   emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 40 },
   emptyIcon: { fontSize: 56, marginBottom: 12 },
-  emptyTitle: { fontSize: 17, fontWeight: '700', color: '#1A1A1A', marginBottom: 6 },
-  emptySubtitle: { fontSize: 13, color: '#8A8A8A', textAlign: 'center', marginBottom: 20 },
-  browseButton: {
+  emptyTitle: { fontSize: 17, fontFamily: typography.bold, color: Colors.textPrimary, marginBottom: 6 },
+  emptySubtitle: { fontSize: 13, color: Colors.textSecondary, textAlign: 'center', marginBottom: 20 },
+  browseButton: { overflow: 'hidden',
     backgroundColor: Colors.primary,
     borderRadius: 14,
     paddingHorizontal: 24,
     paddingVertical: 12,
   },
-  browseButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
+  browseButtonText: { color: '#FFFFFF', fontSize: 14, fontFamily: typography.bold },
 });

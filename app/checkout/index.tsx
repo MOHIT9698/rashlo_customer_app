@@ -1,15 +1,16 @@
+import { goBack } from '@/utils/navigation';
 import { apiRequest } from '@/api/apiClient';
 import { endPoints } from '@/api/endPoints';
 import AnimatedScreen from '@/components/animated_screen/AnimatedScreen';
 import OrderSuccess from '@/components/order_success/OrderSuccess';
 import { getCategoryById } from '@/constants/Rashancategories';
-import { Colors } from '@/constants/theme';
+import { Colors, typography } from '@/constants/theme';
 import { useCart } from '@/context/CartContext';
 import { useProfile } from '@/context/ProfileContext';
 import { useToast } from '@/context/ToastContext';
 import { ApiResponse } from '@/types/auth';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation, useRouter } from 'expo-router';
+import { useFocusEffect, useNavigation, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
     ActivityIndicator,
@@ -25,18 +26,65 @@ import {
     View,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import GradientFill from '@/components/common_ui/GradientFill';
 
 /* -------------------------------------------------------------------------- */
-/*  TODO: replace these placeholders with your real data sources.             */
+/*  Data: the trusted shop comes from the profile API, the address from the     */
+/*  customer's saved addresses (the default one).                               */
 /* -------------------------------------------------------------------------- */
-type Shop = { id: string; name: string; area: string; phone: string };
+type Shop = { id: number; name: string; area: string; phone: string | null; verified: boolean; openNow: boolean };
 type Address = { id: string; label: string; line: string; phone: string };
 
-function useSelectedShop(): Shop | null {
-    return { id: 's1', name: 'Sharma Kirana Store', area: 'Model Town, Panipat', phone: '+91 98765 43210' };
+type TrustedShopApi = {
+    id: number;
+    name: string;
+    full_address: string;
+    phone_number: string | null;
+    verified: boolean;
+    open_now: boolean;
+};
+
+// Re-read on every focus, so a shop chosen on another screen shows up here.
+function useTrustedShop(): { shop: Shop | null; loading: boolean } {
+    const [shop, setShop] = useState<Shop | null>(null);
+    const [loading, setLoading] = useState(true);
+    useFocusEffect(
+        useCallback(() => {
+            let alive = true;
+            apiRequest<{ status: boolean; data?: { trusted_shop: TrustedShopApi | null } }>({
+                method: 'GET',
+                endpoint: endPoints.profile.get,
+            })
+                .then((res) => {
+                    if (!alive) return;
+                    const s = res?.data?.trusted_shop;
+                    setShop(
+                        s
+                            ? {
+                                  id: s.id,
+                                  name: s.name,
+                                  area: s.full_address,
+                                  phone: s.phone_number,
+                                  verified: s.verified,
+                                  openNow: s.open_now,
+                              }
+                            : null,
+                    );
+                })
+                .catch(() => alive && setShop(null))
+                .finally(() => alive && setLoading(false));
+            return () => {
+                alive = false;
+            };
+        }, []),
+    );
+    return { shop, loading };
 }
+
 function useSelectedAddress(): Address | null {
-    return { id: 'a1', label: 'Home', line: 'H.No. 24, Sector 13-17, Panipat, Haryana 132103', phone: '+91 98765 00000' };
+    const { addresses, phone } = useProfile();
+    const chosen = addresses.find((a) => a.isDefault) ?? addresses[0];
+    return chosen ? { id: chosen.id, label: chosen.label, line: chosen.text, phone } : null;
 }
 
 type Fulfilment = 'delivery' | 'pickup';
@@ -61,8 +109,7 @@ export default function CheckoutScreen() {
     const insets = useSafeAreaInsets();
     const { cart, clearCart } = useCart(); // clearCart: add it to your context if missing
     const { showToast } = useToast();
-    const { addresses } = useProfile();
-    const shop = useSelectedShop();
+    const { shop, loading: shopLoading } = useTrustedShop();
     const address = useSelectedAddress();
 
     const [fulfilment, setFulfilment] = useState<Fulfilment>('delivery');
@@ -86,7 +133,8 @@ export default function CheckoutScreen() {
 
     const totalPacks = cart.reduce((s: number, c: any) => s + c.count, 0);
     const needsAddress = fulfilment === 'delivery' && !address;
-    const canPlace = !!shop && !needsAddress && cart.length > 0 && !submitting;
+    const shopTakesOrders = !!shop && shop.verified && shop.openNow;
+    const canPlace = shopTakesOrders && !needsAddress && cart.length > 0 && !submitting;
 
     const slotAvailable = (id: Slot) => {
         const s = SLOTS.find((x) => x.id === id)!;
@@ -148,7 +196,7 @@ export default function CheckoutScreen() {
         }
     }, [clearCart]);
 
-  
+
 
     async function handlePlaceOrder() {
         if (submittingRef.current || placed) return; // double-tap guard
@@ -176,24 +224,28 @@ export default function CheckoutScreen() {
         submittingRef.current = true;
         setSubmitting(true);
 
-        const CartItems = cart?.length && cart?.map((itm) => {
-            return ({
-                "item_id": itm?.itemId,
-                "item_name": itm?.itemName ?? "",
-                "category_id": itm?.categoryId ?? "",
-                "brand": itm?.brand ?? "local",
-                "quantity": itm?.quantity ?? "",
-                "count": itm?.count,
-                "is_custom": itm?.isCustom ?? false
-            })
-        })
+        const items = cart.map((itm: any) => ({
+            // Typed-in items have no catalog id; brand is optional (null = no brand).
+            item_id: itm?.isCustom ? null : itm?.itemId || null,
+            item_name: itm?.itemName ?? '',
+            category_id: itm?.categoryId ?? '',
+            brand: itm?.brand?.trim() ? itm.brand.trim() : null,
+            quantity: itm?.quantity ?? '',
+            count: itm?.count,
+            is_custom: itm?.isCustom ?? false,
+        }));
 
-        const formattedData = {
-            "address_id": addresses?.find((ele) => ele?.isDefault === true)?.id ?? null,
-            "items": CartItems ?? [],
-            "payment_method": payment === "cod" ? "cash_on_delivery" : "online",
-            "note": note ?? "",
+        // Pickup orders must NOT send address_id or delivery_slot: the API rejects them.
+        const formattedData: Record<string, unknown> = {
+            fulfillment_type: fulfilment,
+            items,
+            payment_method: payment === 'cod' ? 'cash_on_delivery' : 'online',
+        };
+        if (fulfilment === 'delivery') {
+            formattedData.address_id = Number(address!.id);
+            formattedData.delivery_slot = slot;
         }
+        if (note.trim()) formattedData.note = note.trim();
 
         try {
             const result = await apiRequest<ApiResponse>({
@@ -225,8 +277,8 @@ export default function CheckoutScreen() {
             <AnimatedScreen>
                 <SafeAreaView style={styles.safeArea} edges={['top']}>
                     <View style={styles.header}>
-                        <TouchableOpacity onPress={() => router.back()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                            <Ionicons name="chevron-back" size={24} color="#1A1A1A" />
+                        <TouchableOpacity onPress={() => goBack(router)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                            <Ionicons name="chevron-back" size={24} color={Colors.textPrimary} />
                         </TouchableOpacity>
                         <Text style={styles.headerTitle}>Checkout</Text>
                         <View style={{ width: 24 }} />
@@ -235,7 +287,7 @@ export default function CheckoutScreen() {
                         <Text style={styles.emptyIcon}>🛒</Text>
                         <Text style={styles.emptyTitle}>Nothing to check out</Text>
                         <Text style={styles.emptySubtitle}>Your cart is empty. Add some items to place an order.</Text>
-                        <TouchableOpacity style={styles.browseButton} activeOpacity={0.85} onPress={() => router.replace('/tabs')}>
+                        <TouchableOpacity style={styles.browseButton} activeOpacity={0.85} onPress={() => router.replace('/tabs')}><GradientFill />
                             <Text style={styles.browseButtonText}>Browse Categories</Text>
                         </TouchableOpacity>
                     </View>
@@ -258,12 +310,12 @@ export default function CheckoutScreen() {
                 {/* Header */}
                 <View style={styles.header}>
                     <TouchableOpacity
-                        onPress={() => !busy && router.back()}
+                        onPress={() => !busy && goBack(router)}
                         disabled={busy}
                         style={busy && styles.dimmed}
                         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     >
-                        <Ionicons name="chevron-back" size={24} color="#1A1A1A" />
+                        <Ionicons name="chevron-back" size={24} color={Colors.textPrimary} />
                     </TouchableOpacity>
                     <Text style={styles.headerTitle}>Checkout</Text>
                     <View style={{ width: 24 }} />
@@ -294,32 +346,44 @@ export default function CheckoutScreen() {
                         {/* 1. Shop */}
                         <SectionTitle title="Your shop" />
                         <View style={styles.card}>
-                            {shop ? (
+                            {shopLoading && !shop ? (
+                                <ActivityIndicator color={Colors.primary} />
+                            ) : shop ? (
                                 <View style={styles.row}>
-                                    <View style={[styles.circleIcon, { backgroundColor: '#E8F1FC' }]}>
+                                    <View style={[styles.circleIcon, { backgroundColor: Colors.primaryTint }]}>
                                         <Ionicons name="storefront-outline" size={20} color={Colors.primary} />
                                     </View>
                                     <View style={{ flex: 1 }}>
                                         <View style={styles.row}>
                                             <Text style={styles.cardTitle} numberOfLines={1}>{shop.name}</Text>
                                             <View style={styles.trustBadge}>
-                                                <Ionicons name="shield-checkmark" size={11} color="#1E8E4E" />
+                                                <Ionicons name="shield-checkmark" size={11} color={Colors.primary} />
                                                 <Text style={styles.trustBadgeText}>Trusted</Text>
                                             </View>
                                         </View>
                                         <Text style={styles.metaText} numberOfLines={1}>{shop.area}</Text>
                                     </View>
                                     {!locked && (
-                                        <TouchableOpacity onPress={guarded(() => router.push('/tabs'))}>
+                                        <TouchableOpacity onPress={guarded(() => router.push('/tabs/shops'))}>
                                             <Text style={styles.link}>Change</Text>
                                         </TouchableOpacity>
                                     )}
                                 </View>
                             ) : (
-                                <TouchableOpacity style={styles.row} onPress={guarded(() => router.push('/tabs'))}>
+                                <TouchableOpacity style={styles.row} onPress={guarded(() => router.push('/tabs/shops'))}>
                                     <Text style={[styles.link, { flex: 1 }]}>Choose a trusted shop</Text>
-                                    <Ionicons name="chevron-forward" size={18} color="#8A8A8A" />
+                                    <Ionicons name="chevron-forward" size={18} color={Colors.textSecondary} />
                                 </TouchableOpacity>
+                            )}
+                            {shop && !shopTakesOrders && (
+                                <View style={styles.warnBanner}>
+                                    <Ionicons name="alert-circle-outline" size={16} color={Colors.warningDark} />
+                                    <Text style={styles.warnBannerText}>
+                                        {!shop.verified
+                                            ? "This shop isn't taking orders on Rashloo yet. Choose another shop to order."
+                                            : "This shop isn't taking orders right now. Please try again later."}
+                                    </Text>
+                                </View>
                             )}
                         </View>
 
@@ -351,8 +415,8 @@ export default function CheckoutScreen() {
                                 <View style={styles.card}>
                                     {address ? (
                                         <View style={styles.row}>
-                                            <View style={[styles.circleIcon, { backgroundColor: '#FFF3E0' }]}>
-                                                <Ionicons name="location-outline" size={20} color="#E8A33D" />
+                                            <View style={[styles.circleIcon, { backgroundColor: Colors.secondaryTint }]}>
+                                                <Ionicons name="location-outline" size={20} color={Colors.secondary} />
                                             </View>
                                             <View style={{ flex: 1 }}>
                                                 <Text style={styles.cardTitle}>{address.label}</Text>
@@ -412,13 +476,13 @@ export default function CheckoutScreen() {
                                     <SectionTitle title="Pickup from" />
                                     <View style={styles.card}>
                                         <View style={styles.row}>
-                                            <View style={[styles.circleIcon, { backgroundColor: '#FFF3E0' }]}>
-                                                <Ionicons name="location-outline" size={20} color="#E8A33D" />
+                                            <View style={[styles.circleIcon, { backgroundColor: Colors.secondaryTint }]}>
+                                                <Ionicons name="location-outline" size={20} color={Colors.secondary} />
                                             </View>
                                             <View style={{ flex: 1 }}>
                                                 <Text style={styles.cardTitle}>{shop.name}</Text>
                                                 <Text style={styles.addressText}>{shop.area}</Text>
-                                                <Text style={styles.metaText}>{shop.phone}</Text>
+                                                {shop.phone ? <Text style={styles.metaText}>{shop.phone}</Text> : null}
                                             </View>
                                         </View>
                                         <Text style={styles.footnote}>
@@ -459,7 +523,7 @@ export default function CheckoutScreen() {
                                     {cart.length} {cart.length === 1 ? 'product' : 'products'} · {totalPacks}{' '}
                                     {totalPacks === 1 ? 'pack' : 'packs'}
                                 </Text>
-                                <Ionicons name={itemsOpen ? 'chevron-up' : 'chevron-down'} size={18} color="#8A8A8A" />
+                                <Ionicons name={itemsOpen ? 'chevron-up' : 'chevron-down'} size={18} color={Colors.textSecondary} />
                             </TouchableOpacity>
 
                             {itemsOpen && (
@@ -519,7 +583,7 @@ export default function CheckoutScreen() {
                             activeOpacity={0.85}
                             disabled={!canPlace}
                             onPress={handlePlaceOrder}
-                        >
+                        >{canPlace && <GradientFill />}
                             {submitting ? (
                                 <ActivityIndicator color="#FFFFFF" />
                             ) : (
@@ -568,7 +632,7 @@ function SegmentOption({
             onPress={onPress}
             disabled={disabled}
         >
-            <Ionicons name={icon} size={24} color={active ? Colors.primary : '#8A8A8A'} />
+            <Ionicons name={icon} size={24} color={active ? Colors.primary : Colors.textSecondary} />
             <Text style={[styles.segmentTitle, active && { color: Colors.primary }]}>{title}</Text>
             <Text style={styles.segmentSub}>{sub}</Text>
         </TouchableOpacity>
@@ -598,8 +662,8 @@ function RadioRow({
             disabled={disabled}
         >
             {icon && (
-                <View style={[styles.circleIcon, { backgroundColor: '#F6F7F9' }]}>
-                    <Ionicons name={icon} size={20} color="#1A1A1A" />
+                <View style={[styles.circleIcon, { backgroundColor: Colors.background }]}>
+                    <Ionicons name={icon} size={20} color={Colors.textPrimary} />
                 </View>
             )}
             <View style={{ flex: 1 }}>
@@ -616,29 +680,29 @@ function RadioRow({
 /* --------------------------------- styles ---------------------------------- */
 
 const styles = StyleSheet.create({
-    safeArea: { flex: 1, backgroundColor: '#F6F7F9' },
+    safeArea: { flex: 1, backgroundColor: Colors.background },
     dimmed: { opacity: 0.5 },
     lockBanner: {
         flexDirection: 'row',
         gap: 8,
         padding: 12,
         borderRadius: 12,
-        backgroundColor: '#FFF3E0',
+        backgroundColor: Colors.warningTint,
         marginBottom: 4,
     },
-    lockBannerText: { flex: 1, fontSize: 12, color: '#8A5A00', lineHeight: 17 },
+    lockBannerText: { fontFamily: typography.regular, flex: 1, fontSize: 12, color: '#8A5A00', lineHeight: 17 },
     slotUnavailable: { fontSize: 12, color: '#E03C31', marginTop: 2 },
     emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 40 },
     emptyIcon: { fontSize: 56, marginBottom: 12 },
-    emptyTitle: { fontSize: 17, fontWeight: '700', color: '#1A1A1A', marginBottom: 6 },
-    emptySubtitle: { fontSize: 13, color: '#8A8A8A', textAlign: 'center', marginBottom: 20 },
-    browseButton: {
+    emptyTitle: { fontSize: 17, fontFamily: typography.bold, color: Colors.textPrimary, marginBottom: 6 },
+    emptySubtitle: { fontFamily: typography.regular, fontSize: 13, color: Colors.textSecondary, textAlign: 'center', marginBottom: 20 },
+    browseButton: { overflow: 'hidden',
         backgroundColor: Colors.primary,
         borderRadius: 14,
         paddingHorizontal: 24,
         paddingVertical: 12,
     },
-    browseButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
+    browseButtonText: { color: '#FFFFFF', fontSize: 14, fontFamily: typography.bold },
 
     header: {
         flexDirection: 'row',
@@ -648,15 +712,15 @@ const styles = StyleSheet.create({
         paddingVertical: 14,
         backgroundColor: '#FFFFFF',
         borderBottomWidth: 1,
-        borderBottomColor: '#EFEFEF',
+        borderBottomColor: Colors.border,
     },
-    headerTitle: { fontSize: 18, fontWeight: '700', color: '#1A1A1A' },
+    headerTitle: { fontSize: 18, fontFamily: typography.bold, color: Colors.textPrimary },
     scrollContent: { padding: 16, paddingBottom: 24 },
 
     sectionTitle: {
         fontSize: 14,
-        fontWeight: '700',
-        color: '#1A1A1A',
+        fontFamily: typography.bold,
+        color: Colors.textPrimary,
         marginTop: 18,
         marginBottom: 8,
         marginLeft: 2,
@@ -683,23 +747,23 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-    cardTitle: { fontSize: 15, fontWeight: '600', color: '#1A1A1A', flexShrink: 1 },
-    metaText: { fontSize: 12, color: '#8A8A8A', marginTop: 2 },
-    addressText: { fontSize: 13, color: '#4A4A4A', marginTop: 3, lineHeight: 18 },
-    link: { fontSize: 13, fontWeight: '700', color: Colors.primary },
+    cardTitle: { fontSize: 15, fontFamily: typography.semibold, color: Colors.textPrimary, flexShrink: 1 },
+    metaText: { fontFamily: typography.regular, fontSize: 12, color: Colors.textSecondary, marginTop: 2 },
+    addressText: { fontFamily: typography.regular, fontSize: 13, color: '#4A4A4A', marginTop: 3, lineHeight: 18 },
+    link: { fontSize: 13, fontFamily: typography.bold, color: Colors.primary },
     divider: { height: 1, backgroundColor: '#F0F0F0', marginVertical: 12 },
-    footnote: { fontSize: 12, color: '#8A8A8A', marginTop: 12, lineHeight: 17 },
+    footnote: { fontFamily: typography.regular, fontSize: 12, color: Colors.textSecondary, marginTop: 12, lineHeight: 17 },
 
     trustBadge: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 3,
-        backgroundColor: '#E6F6EC',
+        backgroundColor: Colors.primaryTint,
         borderRadius: 8,
         paddingHorizontal: 6,
         paddingVertical: 2,
     },
-    trustBadgeText: { fontSize: 10, fontWeight: '700', color: '#1E8E4E' },
+    trustBadgeText: { fontSize: 10, fontFamily: typography.bold, color: Colors.primary },
 
     segment: { flexDirection: 'row', gap: 12 },
     segmentOption: {
@@ -712,12 +776,12 @@ const styles = StyleSheet.create({
         borderWidth: 1.5,
         borderColor: 'transparent',
     },
-    segmentOptionActive: { borderColor: Colors.primary, backgroundColor: '#F2F7FE' },
-    segmentTitle: { fontSize: 15, fontWeight: '700', color: '#1A1A1A', marginTop: 4 },
-    segmentSub: { fontSize: 12, color: '#8A8A8A' },
+    segmentOptionActive: { borderColor: Colors.primary, backgroundColor: Colors.primaryTint },
+    segmentTitle: { fontSize: 15, fontFamily: typography.bold, color: Colors.textPrimary, marginTop: 4 },
+    segmentSub: { fontFamily: typography.regular, fontSize: 12, color: Colors.textSecondary },
 
     noAddress: { gap: 12 },
-    emptyAddressText: { fontSize: 13, color: '#4A4A4A', lineHeight: 18 },
+    emptyAddressText: { fontFamily: typography.regular, fontSize: 13, color: '#4A4A4A', lineHeight: 18 },
     outlineButton: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -729,7 +793,7 @@ const styles = StyleSheet.create({
         borderRadius: 14,
         paddingVertical: 12,
     },
-    outlineButtonText: { color: Colors.primary, fontSize: 14, fontWeight: '700' },
+    outlineButtonText: { color: Colors.primary, fontSize: 14, fontFamily: typography.bold },
 
     radio: {
         width: 22,
@@ -745,37 +809,51 @@ const styles = StyleSheet.create({
 
     summaryItem: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
     summaryIcon: { fontSize: 18, width: 28, textAlign: 'center' },
-    summaryName: { fontSize: 14, fontWeight: '600', color: '#1A1A1A' },
-    summaryCount: { fontSize: 13, fontWeight: '700', color: '#1A1A1A' },
+    summaryName: { fontSize: 14, fontFamily: typography.semibold, color: Colors.textPrimary },
+    summaryCount: { fontSize: 13, fontFamily: typography.bold, color: Colors.textPrimary },
     infoBanner: {
         flexDirection: 'row',
         gap: 8,
         marginTop: 12,
         padding: 10,
         borderRadius: 10,
-        backgroundColor: '#E8F1FC',
+        backgroundColor: Colors.primaryTint,
     },
-    infoBannerText: { flex: 1, fontSize: 12, color: '#3A4A5E', lineHeight: 17 },
+    warnBanner: {
+        flexDirection: 'row',
+        gap: 8,
+        marginTop: 12,
+        padding: 10,
+        borderRadius: 10,
+        backgroundColor: Colors.warningTint,
+    },
+    warnBannerText: { fontFamily: typography.semibold, flex: 1, fontSize: 12, color: '#8A4B00', lineHeight: 17 },
+    infoBannerText: { fontFamily: typography.regular, flex: 1, fontSize: 12, color: Colors.textPrimary, lineHeight: 17 },
 
-    counter: { fontSize: 11, color: '#B5B5B5', textAlign: 'right', marginTop: 4 },
-    noteInput: { minHeight: 60, fontSize: 14, color: '#1A1A1A', textAlignVertical: 'top' },
+    counter: { fontFamily: typography.regular, fontSize: 11, color: '#B5B5B5', textAlign: 'right', marginTop: 4 },
+    noteInput: { fontFamily: typography.regular, minHeight: 60, fontSize: 14, color: Colors.textPrimary, textAlignVertical: 'top' },
 
     footer: {
         padding: 16,
         gap: 10,
         backgroundColor: '#FFFFFF',
         borderTopWidth: 1,
-        borderTopColor: '#EFEFEF',
+        borderTopColor: Colors.border,
     },
     footerSummary: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    footerLine: { fontSize: 13, color: '#8A8A8A', fontWeight: '600' },
-    footerPacks: { fontSize: 13, color: '#1A1A1A', fontWeight: '700' },
-    placeOrderButton: {
+    footerLine: { fontSize: 13, color: Colors.textSecondary, fontFamily: typography.semibold },
+    footerPacks: { fontSize: 13, color: Colors.textPrimary, fontFamily: typography.bold },
+    placeOrderButton: { overflow: 'hidden',
         backgroundColor: Colors.primary,
         borderRadius: 14,
         paddingVertical: 15,
         alignItems: 'center',
+        ...Platform.select({
+            ios: { shadowColor: Colors.primary, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.25, shadowRadius: 10 },
+            android: { elevation: 3 },
+            default: { boxShadow: '0 6px 16px rgba(244,81,30,0.25)' },
+        }),
     },
     placeOrderDisabled: { opacity: 0.45 },
-    placeOrderText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
+    placeOrderText: { color: '#FFFFFF', fontSize: 15, fontFamily: typography.bold },
 });

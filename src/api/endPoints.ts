@@ -18,5 +18,8 @@ export const endPoints = {
     },
     order: {
         post: "/customer/orders",
+        list: "/customer/orders",
+        detail: (order_id: number | string) => `/customer/orders/${order_id}`,
+        cancel: (order_id: number | string) => `/customer/orders/${order_id}/cancel`,
     }
 }

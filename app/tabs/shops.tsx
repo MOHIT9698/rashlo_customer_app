@@ -20,7 +20,7 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import MapView, { Marker, Region } from 'react-native-maps';
+import MapView, { Marker, Region } from '@/components/maps/AppMap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 type ViewMode = 'map' | 'list';

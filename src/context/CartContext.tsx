@@ -7,6 +7,7 @@ export interface CartEntry {
   itemName: string;
   categoryId: string;
   brand?: string;
+  brandIsCustom?: boolean;  // the customer typed this brand in (not one from the list)
   quantity: string;
   count: number;
   isCustom?: boolean;

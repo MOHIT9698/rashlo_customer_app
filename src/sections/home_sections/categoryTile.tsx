@@ -1,3 +1,4 @@
+import { categoryImages } from '@/constants/categoryImages';
 import { Category } from '@/constants/Rashancategories';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -23,8 +24,10 @@ const ITEM_WIDTH =
 
 export default function CategoryTile({ category }: { category: Category }) {
   const router = useRouter();
+  // Bundled illustration first; a remote photo URL only if a category has no bundled one.
+  const localImage = categoryImages[category.id];
   const [imageState, setImageState] = useState<'loading' | 'loaded' | 'error'>(
-    category.image ? 'loading' : 'error'
+    localImage ? 'loaded' : category.image ? 'loading' : 'error'
   );
 
   const hasItems = category.items.length > 0;
@@ -50,9 +53,9 @@ export default function CategoryTile({ category }: { category: Category }) {
       onPress={handlePress}
     >
       <View style={[styles.imageWrap, { backgroundColor: category.color || '#F2F2F2' }]}>
-        {category.image && imageState !== 'error' && (
+        {(localImage || category.image) && imageState !== 'error' && (
           <Image
-            source={{ uri: category.image }}
+            source={localImage ?? { uri: category.image }}
             style={styles.image}
             onLoad={() => setImageState('loaded')}
             onError={() => setImageState('error')}

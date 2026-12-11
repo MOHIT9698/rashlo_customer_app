@@ -7,7 +7,7 @@ import React, {
   useState,
 } from "react";
 
-import * as SecureStore from "expo-secure-store";
+import { secureStorage } from "@/utils/secureStorage";
 
 import {
   setAuthToken,
@@ -42,7 +42,7 @@ export const AuthProvider = ({
     const restoreSession = async () => {
       try {
         console.log("Checking saved session...");
-        const savedSession = await SecureStore.getItemAsync(
+        const savedSession = await secureStorage.getItem(
           AUTH_STORAGE_KEY
         );
         console.log("Saved session exists:", !!savedSession);
@@ -59,7 +59,7 @@ export const AuthProvider = ({
             setSession(parsed);
             console.log("Session restored successfully");
           } else {
-            await SecureStore.deleteItemAsync(AUTH_STORAGE_KEY);
+            await secureStorage.removeItem(AUTH_STORAGE_KEY);
           }
         }
       } catch (error) {
@@ -68,7 +68,7 @@ export const AuthProvider = ({
         setAuthToken(null);
         setSession(null);
 
-        await SecureStore.deleteItemAsync(AUTH_STORAGE_KEY);
+        await secureStorage.removeItem(AUTH_STORAGE_KEY);
       } finally {
         setIsLoading(false);
       }
@@ -91,7 +91,7 @@ export const AuthProvider = ({
 
   // Save session after successful OTP verification
   const login = useCallback(async (newSession: AuthSession) => {
-    await SecureStore.setItemAsync(
+    await secureStorage.setItem(
       AUTH_STORAGE_KEY,
       JSON.stringify(newSession)
     );
@@ -105,7 +105,7 @@ export const AuthProvider = ({
     setAuthToken(null);
     setSession(null);
 
-    await SecureStore.deleteItemAsync(AUTH_STORAGE_KEY);
+    await secureStorage.removeItem(AUTH_STORAGE_KEY);
   }, []);
 
   return (

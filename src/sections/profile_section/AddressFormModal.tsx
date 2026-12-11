@@ -16,7 +16,8 @@ import {
 } from 'react-native';
 
 import * as Location from 'expo-location';
-import MapView, { Marker, Region } from 'react-native-maps';
+import MapView, { Marker, Region } from '@/components/maps/AppMap';
+import GradientFill from '@/components/common_ui/GradientFill';
 
 export interface AddressFormValues {
   label: AddressLabel;
@@ -209,11 +210,11 @@ export default function AddressFormModal({
                   ]}
                   onPress={() => setLabel(item.value)}
                   activeOpacity={0.8}
-                >
+                >{active && <GradientFill />}
                   <Ionicons
                     name={item.icon}
                     size={15}
-                    color={active ? '#FFFFFF' : '#3E9142'}
+                    color={active ? '#FFFFFF' : '#F4511E'}
                   />
 
                   <Text
@@ -262,12 +263,12 @@ export default function AddressFormModal({
               disabled={locationLoading}
             >
               {locationLoading ? (
-                <ActivityIndicator size="small" color="#3E9142" />
+                <ActivityIndicator size="small" color="#F4511E" />
               ) : (
                 <Ionicons
                   name="locate"
                   size={15}
-                  color="#3E9142"
+                  color="#F4511E"
                 />
               )}
 
@@ -309,7 +310,7 @@ export default function AddressFormModal({
               <Ionicons
                 name="location"
                 size={16}
-                color="#3E9142"
+                color="#F4511E"
               />
 
               <Text style={styles.coordinateText}>
@@ -332,7 +333,7 @@ export default function AddressFormModal({
             activeOpacity={0.85}
             disabled={!isValid || !selectedLocation}
             onPress={handleSave}
-          >
+          >{(isValid && selectedLocation) && <GradientFill />}
             <Text style={styles.saveButtonText}>
               {mode === 'add' ? 'Save Address' : 'Save Changes'}
             </Text>
@@ -409,14 +410,14 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
 
-  labelChipActive: {
-    backgroundColor: '#3E9142',
+  labelChipActive: { overflow: 'hidden',
+    backgroundColor: '#F4511E',
   },
 
   labelChipText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#3E9142',
+    color: '#F4511E',
   },
 
   input: {
@@ -460,7 +461,7 @@ const styles = StyleSheet.create({
   currentLocationText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#3E9142',
+    color: '#F4511E',
   },
 
   mapContainer: {
@@ -503,8 +504,8 @@ const styles = StyleSheet.create({
     color: '#666666',
   },
 
-  saveButton: {
-    backgroundColor: '#3E9142',
+  saveButton: { overflow: 'hidden',
+    backgroundColor: '#F4511E',
     borderRadius: 14,
     paddingVertical: 14,
     alignItems: 'center',

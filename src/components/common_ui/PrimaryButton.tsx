@@ -1,5 +1,6 @@
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity } from "react-native";
 import { Colors } from "../../constants/theme";
+import GradientFill from '@/components/common_ui/GradientFill';
 
 interface ButtonProp {
     isLoading: boolean;
@@ -15,7 +16,7 @@ const PrimaryButton = ({ isLoading, onPress, text = "Button", disabled=false }: 
             onPress={onPress}
             disabled={isLoading || disabled}
             activeOpacity={0.8}
-        >
+        >{!(isLoading || disabled) && <GradientFill />}
             {isLoading ? (
                 <ActivityIndicator size="small" color="#fff" />
             ) : (
@@ -31,7 +32,7 @@ export default PrimaryButton;
 
 const styles = StyleSheet.create({
 
-    createButton: {
+    createButton: { overflow: 'hidden',
         backgroundColor: Colors.primary,
         borderRadius: 12,
         paddingVertical: 16,

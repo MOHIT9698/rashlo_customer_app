@@ -3,14 +3,14 @@ import { StyleSheet, Text, View } from "react-native";
 // import AuthLayout, { AuthHeader } from "../../src/components/common_ui/AuthLayout";
 import AuthLayout, { AuthHeader } from "@/components/common_ui/AuthLayout";
 import LoginCustomerForm from "../../src/components/forms/LoginCustomerForm";
-import { ShopingCartIcon } from "../../src/constants/Icons";
+import Logo from "@/components/common_ui/Logo";
 import { Colors, typography } from "../../src/constants/theme";
 
 const LoginCustomerScreen = () => {
     return (
         <AuthLayout>
             <AuthHeader
-                icon={<ShopingCartIcon size={44} fill={Colors.primary} />}
+                icon={<Logo size={60} />}
                 title="Welcome back!"
                 subtitle="Log in to order from your trusted shop"
             />

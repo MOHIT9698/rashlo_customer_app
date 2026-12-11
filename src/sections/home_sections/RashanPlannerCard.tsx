@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { MAX_FAMILY_SIZE, useProfile } from '../../context/ProfileContext';
+import GradientFill from '@/components/common_ui/GradientFill';
 
 export default function RationPlannerCard() {
   const router = useRouter();
@@ -27,7 +28,7 @@ export default function RationPlannerCard() {
             disabled={familySize <= 1}
             onPress={() => setFamilySize(familySize - 1)}
           >
-            <Ionicons name="remove" size={18} color="#3E9142" />
+            <Ionicons name="remove" size={18} color="#F4511E" />
           </TouchableOpacity>
           <Text style={styles.stepperValue}>{familySize}</Text>
           <TouchableOpacity
@@ -35,7 +36,7 @@ export default function RationPlannerCard() {
             disabled={familySize >= MAX_FAMILY_SIZE}
             onPress={() => setFamilySize(familySize + 1)}
           >
-            <Ionicons name="add" size={18} color="#3E9142" />
+            <Ionicons name="add" size={18} color="#F4511E" />
           </TouchableOpacity>
         </View>
       </View>
@@ -44,7 +45,7 @@ export default function RationPlannerCard() {
         style={styles.button}
         activeOpacity={0.85}
         onPress={() => router.push('/ration-kit')}
-      >
+      ><GradientFill />
         <Text style={styles.buttonText}>Create my ration list</Text>
         <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
       </TouchableOpacity>
@@ -91,12 +92,12 @@ const styles = StyleSheet.create({
   },
   stepperButton: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center' },
   stepperValue: { fontSize: 16, fontWeight: '800', color: '#1A1A1A', minWidth: 30, textAlign: 'center' },
-  button: {
+  button: { overflow: 'hidden',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#3E9142',
+    backgroundColor: '#F4511E',
     borderRadius: 14,
     paddingVertical: 13,
     marginTop: 16,

@@ -43,7 +43,7 @@ export function SettingRow({
   destructive,
   disabled,
 }: SettingRowProps) {
-  const tint = destructive ? '#E03C31' : '#3E9142';
+  const tint = destructive ? '#E03C31' : '#F4511E';
   const tintBg = destructive ? '#FDEAEA' : '#E7F5E6';
 
   const content = (

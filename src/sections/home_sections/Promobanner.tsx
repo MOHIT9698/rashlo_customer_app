@@ -1,8 +1,9 @@
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import GradientFill from '@/components/common_ui/GradientFill';
 
 export default function PromoBanner({ onShopNow }: { onShopNow: () => void }) {
   return (
-    <View style={styles.banner}>
+    <View style={styles.banner}><GradientFill />
       <View style={styles.textCol}>
         <Text style={styles.heading}>Fresh Groceries{'\n'}Delivered to Your Door</Text>
         <TouchableOpacity style={styles.button} activeOpacity={0.85} onPress={onShopNow}>
@@ -30,7 +31,7 @@ const styles = StyleSheet.create({
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#3E9142',
+    backgroundColor: '#F4511E',
     borderRadius: 20,
     marginHorizontal: 20,
     marginTop: 16,
@@ -64,7 +65,7 @@ const styles = StyleSheet.create({
     }),
   },
   buttonText: {
-    color: '#3E9142',
+    color: '#F4511E',
     fontSize: 14,
     fontWeight: '700',
   },

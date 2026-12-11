@@ -17,7 +17,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const BRAND_GREEN = '#3E9142';
+const BRAND_GREEN = '#F4511E';
 
 export default function OnboardingScreen() {
   const router = useRouter();
