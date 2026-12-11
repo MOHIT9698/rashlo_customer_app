@@ -1,7 +1,7 @@
-import { goBack } from '@/utils/navigation';
 import { apiRequest } from '@/api/apiClient';
 import { endPoints } from '@/api/endPoints';
 import AnimatedScreen from '@/components/animated_screen/AnimatedScreen';
+import GradientFill from '@/components/common_ui/GradientFill';
 import OrderSuccess from '@/components/order_success/OrderSuccess';
 import { getCategoryById } from '@/constants/Rashancategories';
 import { Colors, typography } from '@/constants/theme';
@@ -9,6 +9,7 @@ import { useCart } from '@/context/CartContext';
 import { useProfile } from '@/context/ProfileContext';
 import { useToast } from '@/context/ToastContext';
 import { ApiResponse } from '@/types/auth';
+import { goBack } from '@/utils/navigation';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -26,7 +27,6 @@ import {
     View,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import GradientFill from '@/components/common_ui/GradientFill';
 
 /* -------------------------------------------------------------------------- */
 /*  Data: the trusted shop comes from the profile API, the address from the     */
@@ -267,7 +267,7 @@ export default function CheckoutScreen() {
 
     // Called by <OrderSuccess /> after ~3 seconds
     function handleSuccessFinish() {
-        router.replace('/tabs');
+        router.replace('/tabs/orders');
     }
 
     /* ------------------------------ empty cart -------------------------------- */
