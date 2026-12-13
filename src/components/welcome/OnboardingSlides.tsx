@@ -1,3 +1,5 @@
+import { Colors } from "@/constants/theme";
+
 export interface OrbitIcon {
   emoji: string;
   top?: number;
@@ -22,7 +24,7 @@ export const onboardingSlides: OnboardingSlide[] = [
     id: 'slide-1',
     title: 'Fresh groceries,\ndelivered fast',
     subtitle: 'Everyday rashan essentials — atta, oil, spices and more — right to your door.',
-    bgColor: '#DFF3E0',
+    bgColor: Colors.primaryTint,
     centerEmoji: '🛒',
     orbitIcons: [
       { emoji: '🥬', top: 10, left: 20, size: 40, floatDelay: 0 },

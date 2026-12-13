@@ -84,7 +84,7 @@ const VerifyOtpScreen = () => {
             });
 
 
-            console.log("token ----" ,result);
+            console.log("token ----", result);
             if (result.status && result.data) {
 
                 const toastMsg = purpose === "register" ? "Register Succesfully!" : "Login Successfully!";
@@ -133,7 +133,7 @@ const VerifyOtpScreen = () => {
                         marginHorizontal: 0,
                         borderRadius: 14,
                         borderWidth: 1.5,
-                        backgroundColor: "#F3F6F3",
+                        backgroundColor: Colors.background,
                         fontSize: 22,
                         fontFamily: typography.bold,
                         color: Colors.textPrimary,

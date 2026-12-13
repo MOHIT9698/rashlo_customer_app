@@ -1,10 +1,11 @@
 import { apiRequest } from '@/api/apiClient';
 import { endPoints } from '@/api/endPoints';
 import { AddressFormValues } from '@/sections/profile_section/AddressFormModal';
-import { AddressResponse, ProfileApiResponse } from '@/types/profile';
+import { AddressResponse, LastOrder, ProfileApiResponse } from '@/types/profile';
 import { useRouter } from 'expo-router';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { useAuth } from './AuthContext';
+import { useShop } from './ShopContext';
 import { useToast } from './ToastContext';
 
 export type AddressLabel = 'Home' | 'Work' | 'Other';
@@ -16,8 +17,9 @@ export interface Address {
   isDefault: boolean;
   latitude: number,
   longitude: number,
-
 }
+
+
 
 export interface NotificationPrefs {
   orderUpdates: boolean;
@@ -44,6 +46,8 @@ interface ProfileContextType {
   addresses: Address[];
   notifications: NotificationPrefs;
   familySize: number;
+  orderCount: number;
+  lastOrder: LastOrder | null;
   updateName: (name: { f_name: string, l_name: string }) => void;
   addAddress: (values: { label: AddressLabel; text: string }) => Promise<boolean>;
   updateAddress: (id: string, values: AddressFormValues) => void;
@@ -67,9 +71,12 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { showToast } = useToast();
   const { logout, isAuthenticated } = useAuth();
+  const { setTrustedShop } = useShop();
   const [name, setName] = useState("User");
   const [lastName, setLastName] = useState("");
   const [fullName, setFullName] = useState("");
+  const [orderCount, setOrderCount] = useState(0);
+  const [lastOrder, setLastOrder] = useState<LastOrder | null>(null);
   const [phone, setPhone] = useState('+91 98765 43210');
   const [isLoggedIn, setIsLoggedIn] = useState(true);
   const [addresses, setAddresses] = useState<Address[]>([]);
@@ -232,6 +239,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     setFullName('');
     setPhone('');
     setAddresses([]);
+    setTrustedShop(null);
     setNotifications({ orderUpdates: true, offers: false });
     setIsLoggedIn(false);
   }
@@ -244,6 +252,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     setIsLoggedIn(false);
     setAddresses([]);
     setFamilySizeState(1);
+    setTrustedShop(null);
     setNotifications({
       orderUpdates: true,
       offers: false,
@@ -266,6 +275,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       }
 
       const profile = result.data;
+      const shop = profile?.trusted_shop ?? {};
 
       setName(
         profile.first_name ?? ''.trim()
@@ -276,6 +286,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       );
 
       setPhone(profile.mobile_number ?? '');
+      setOrderCount(profile.my_orders_count ?? 0);
+      setLastOrder(profile.last_order ?? null);
 
       setIsLoggedIn(true);
 
@@ -294,6 +306,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
           latitude: address.latitude
         }))
       );
+      setTrustedShop(profile?.trusted_shop ?? {})
     } catch (error: any) {
       showToast(error?.message ?? "Failed to fetch profile:", "error");
     }
@@ -318,6 +331,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         addresses,
         notifications,
         familySize,
+        orderCount,
+        lastOrder,
         setFamilySize,
         updateName,
         addAddress,

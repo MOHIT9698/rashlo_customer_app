@@ -1,3 +1,4 @@
+import { Colors } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { Children, ReactNode } from 'react';
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -44,7 +45,7 @@ export function SettingRow({
   disabled,
 }: SettingRowProps) {
   const tint = destructive ? '#E03C31' : '#F4511E';
-  const tintBg = destructive ? '#FDEAEA' : '#E7F5E6';
+  const tintBg = destructive ? '#FDEAEA' : Colors.primaryTint;
 
   const content = (
     <View style={[styles.row, disabled && { opacity: 0.5 }]}>

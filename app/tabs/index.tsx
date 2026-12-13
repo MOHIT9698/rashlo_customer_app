@@ -1,4 +1,5 @@
 import AnimatedScreen from '@/components/animated_screen/AnimatedScreen';
+import GradientFill from '@/components/common_ui/GradientFill';
 import { categorySections, getCategoriesBySection, getTotalItemCount } from '@/constants/Rashancategories';
 import { useCart } from '@/context/CartContext';
 import { getInitials, useProfile } from '@/context/ProfileContext';
@@ -12,7 +13,6 @@ import { useRouter } from 'expo-router';
 import { useRef } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import GradientFill from '@/components/common_ui/GradientFill';
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -60,6 +60,10 @@ export default function HomeScreen() {
             </TouchableOpacity>
           </View>
 
+
+          {/* 2. Promo banner */}
+          <PromoBanner onShopNow={handleShopNow} />
+
           {/* 1. Trusted shop */}
           <TrustedShop />
 
@@ -78,8 +82,6 @@ export default function HomeScreen() {
             </Text>
           </TouchableOpacity>
 
-          {/* 2. Promo banner */}
-          <PromoBanner onShopNow={handleShopNow} />
 
           {/* 3. Order again (returning customers only — hides itself otherwise) */}
           <OrderAgainRow />

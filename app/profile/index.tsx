@@ -1,9 +1,8 @@
-import { confirmAction } from '@/utils/confirm';
 import { apiRequest } from '@/api/apiClient';
 import { endPoints } from '@/api/endPoints';
 import AnimatedScreen from '@/components/animated_screen/AnimatedScreen';
-import { orders } from '@/constants/ordersData';
-import { getShopById } from '@/constants/shops';
+import GradientFill from '@/components/common_ui/GradientFill';
+import { Colors } from '@/constants/theme';
 import { useCart } from '@/context/CartContext';
 import { Address, AddressLabel, getInitials, MAX_ADDRESSES, useProfile } from '@/context/ProfileContext';
 import { useShop } from '@/context/ShopContext';
@@ -12,6 +11,7 @@ import AddressFormModal, { AddressFormValues } from '@/sections/profile_section/
 import ProfileEditModal from '@/sections/profile_section/ProfileEditModal';
 import { ProfileSection, SettingRow } from '@/sections/profile_section/ProfileSection';
 import { ApiResponse } from '@/types/auth';
+import { confirmAction } from '@/utils/confirm';
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
@@ -28,7 +28,6 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import GradientFill from '@/components/common_ui/GradientFill';
 
 // TODO: replace these placeholders with your real support details and policy pages
 const SUPPORT_WHATSAPP_NUMBER = '919876543210'; // country code + number, no "+" or spaces
@@ -78,6 +77,7 @@ export default function ProfileScreen() {
     isLoggedIn,
     addresses,
     notifications,
+    orderCount,
     updateName,
     addAddress,
     updateAddress,
@@ -87,8 +87,8 @@ export default function ProfileScreen() {
     logoutProfile,
     deleteAccount,
   } = useProfile();
-  const { trustedShopId, setTrustedShopId } = useShop();
-  const { addToCart, clearCart } = useCart();
+  const { trustedShop } = useShop();
+  const { clearCart } = useCart();
   const { showToast } = useToast();
 
   const [editProfileVisible, setEditProfileVisible] = useState(false);
@@ -97,8 +97,6 @@ export default function ProfileScreen() {
   >(null);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
-  const trustedShop = trustedShopId ? getShopById(trustedShopId) : undefined;
-  const lastDelivered = orders.find((o) => o.status === 'Delivered');
   const addressLimitReached = addresses.length >= MAX_ADDRESSES;
 
   // ---------- Guest state ----------
@@ -177,34 +175,7 @@ export default function ProfileScreen() {
     );
   }
 
-  function handleReorder() {
-    if (!lastDelivered) return;
-    const itemCount = lastDelivered.items.reduce((sum, i) => sum + i.qty, 0);
-    const shopMismatch =
-      trustedShop && trustedShop.name !== lastDelivered.shopName
-        ? `\n\nNote: this order was from ${lastDelivered.shopName}, but your trusted shop is ${trustedShop.name}.`
-        : '';
 
-    confirmAction(
-      'Reorder this?',
-      `Add ${itemCount} ${itemCount === 1 ? 'item' : 'items'} from your ${lastDelivered.date.split(',')[0]} order to your cart? You can edit everything in the cart.${shopMismatch}`,
-      'Add to cart',
-      () => {
-            lastDelivered.items.forEach((item) => {
-              for (let i = 0; i < item.qty; i++) {
-                addToCart({
-                  itemId: `reorder-${item.name}`,
-                  itemName: item.name,
-                  categoryId: 'custom',
-                  quantity: 'Same as before',
-                  isCustom: true,
-                });
-              }
-            });
-            router.push('/tabs/cart');
-      }
-    );
-  }
 
   function handleCallShop() {
     if (!trustedShop) {
@@ -214,12 +185,12 @@ export default function ProfileScreen() {
       ]);
       return;
     }
-    if (!trustedShop.phone) {
+    if (!trustedShop.phone_number) {
       Alert.alert('No phone number', `${trustedShop.name} hasn't shared a phone number yet.`);
       return;
     }
     openLink(
-      `tel:${trustedShop.phone.replace(/\s+/g, '')}`,
+      `tel:${trustedShop.phone_number.replace(/\s+/g, '')}`,
       'Your device could not start a call. You can dial the number manually.'
     );
   }
@@ -244,7 +215,6 @@ export default function ProfileScreen() {
         confirmAction('Are you absolutely sure?', 'Everything will be removed right away.', 'Delete forever', () => {
           deleteAccount();
           clearCart();
-          setTrustedShopId(null);
           router.replace('/');
         })
     );
@@ -296,7 +266,7 @@ export default function ProfileScreen() {
                     )}
                   </View>
                   <Text style={styles.shopAddress} numberOfLines={1}>
-                    {trustedShop.address}
+                    {trustedShop.full_address}
                   </Text>
                 </View>
                 <TouchableOpacity onPress={() => router.push('/tabs/shops')}>
@@ -319,23 +289,13 @@ export default function ProfileScreen() {
               icon="receipt-outline"
               label="My orders"
               subtitle={
-                orders.length > 0
-                  ? `${orders.length} ${orders.length === 1 ? 'order' : 'orders'} so far`
+                orderCount > 0
+                  ? `${orderCount} ${orderCount === 1 ? 'order' : 'orders'} so far`
                   : 'No orders yet'
               }
               onPress={() => router.push('/tabs/orders')}
             />
-            <SettingRow
-              icon="repeat-outline"
-              label="Reorder last order"
-              subtitle={
-                lastDelivered
-                  ? `${lastDelivered.shopName} · ${lastDelivered.date.split(',')[0]}`
-                  : 'Available after your first delivered order'
-              }
-              onPress={lastDelivered ? handleReorder : undefined}
-              disabled={!lastDelivered}
-            />
+
           </ProfileSection>
 
           {/* Addresses */}
@@ -362,7 +322,7 @@ export default function ProfileScreen() {
                   <Text style={styles.addressText}>{address.text}</Text>
                   <View style={styles.addressActions}>
                     {!address.isDefault && (
-                      <TouchableOpacity onPress={() => setDefaultAddress(address?.id,address)}>
+                      <TouchableOpacity onPress={() => setDefaultAddress(address?.id, address)}>
                         <Text style={styles.actionLink}>Set as default</Text>
                       </TouchableOpacity>
                     )}
@@ -395,7 +355,7 @@ export default function ProfileScreen() {
                 <Switch
                   value={notifications.orderUpdates}
                   onValueChange={(v) => setNotification('orderUpdates', v)}
-                  trackColor={{ false: '#D9D9D9', true: '#9ED39F' }}
+                  trackColor={{ false: '#D9D9D9', true: Colors.primaryTint }}
                   thumbColor={notifications.orderUpdates ? '#F4511E' : '#FFFFFF'}
                 />
               }
@@ -408,7 +368,7 @@ export default function ProfileScreen() {
                 <Switch
                   value={notifications.offers}
                   onValueChange={(v) => setNotification('offers', v)}
-                  trackColor={{ false: '#D9D9D9', true: '#9ED39F' }}
+                  trackColor={{ false: '#D9D9D9', true: Colors.primaryTint }}
                   thumbColor={notifications.offers ? '#F4511E' : '#FFFFFF'}
                 />
               }
@@ -422,7 +382,7 @@ export default function ProfileScreen() {
               label="Call my shop"
               subtitle={
                 trustedShop
-                  ? trustedShop.phone ?? 'No phone number shared'
+                  ? trustedShop.phone_number ?? 'No phone number shared'
                   : 'Choose a trusted shop first'
               }
               onPress={handleCallShop}
@@ -495,7 +455,7 @@ export default function ProfileScreen() {
           mode={addressModal?.mode ?? 'add'}
           initialValues={
             addressModal?.mode === 'edit'
-              ?  addressModal.address 
+              ? addressModal.address
               : undefined
           }
           onClose={() => setAddressModal(null)}
@@ -537,7 +497,8 @@ const styles = StyleSheet.create({
       android: { elevation: 1 },
     }),
   },
-  avatar: { overflow: 'hidden',
+  avatar: {
+    overflow: 'hidden',
     width: 58,
     height: 58,
     borderRadius: 29,
@@ -552,7 +513,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#E7F5E6',
+    backgroundColor: Colors.primaryTint,
     borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 7,
@@ -564,7 +525,7 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: '#E7F5E6',
+    backgroundColor: Colors.primaryTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -577,7 +538,7 @@ const styles = StyleSheet.create({
   addressTop: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   addressLabel: { fontSize: 14, fontWeight: '700', color: '#1A1A1A' },
   defaultBadge: {
-    backgroundColor: '#E7F5E6',
+    backgroundColor: Colors.primaryTint,
     borderRadius: 8,
     paddingHorizontal: 7,
     paddingVertical: 2,
@@ -615,7 +576,8 @@ const styles = StyleSheet.create({
   guestIcon: { fontSize: 52, marginBottom: 12 },
   guestTitle: { fontSize: 18, fontWeight: '700', color: '#1A1A1A', marginBottom: 6 },
   guestSubtitle: { fontSize: 13, color: '#8A8A8A', textAlign: 'center', marginBottom: 22 },
-  primaryButton: { overflow: 'hidden',
+  primaryButton: {
+    overflow: 'hidden',
     backgroundColor: '#F4511E',
     borderRadius: 14,
     paddingHorizontal: 40,

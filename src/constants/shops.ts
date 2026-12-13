@@ -11,6 +11,7 @@ export interface Shop {
   categoriesServed: string[]; // category ids this shop stocks, e.g. 'atta', 'oil'
 }
 
+
 // Mock user location for distance calculations (would come from the
 // device's GPS or the user's saved profile address in a real build)
 export const MOCK_USER_LOCATION = {

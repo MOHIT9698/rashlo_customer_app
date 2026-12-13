@@ -1,5 +1,6 @@
 import { apiRequest } from '@/api/apiClient';
 import { endPoints } from '@/api/endPoints';
+import GradientFill from '@/components/common_ui/GradientFill';
 import {
   ACTIVE_STATUSES,
   formatOrderDate,
@@ -24,7 +25,6 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import GradientFill from '@/components/common_ui/GradientFill';
 
 type Filter = 'all' | 'active' | 'delivered' | 'cancelled';
 
@@ -125,7 +125,10 @@ export default function OrdersScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        style={{ flexGrow: 0 }}
+        style={{
+          flexGrow: 0,
+          flexShrink: 0,
+        }}
         contentContainerStyle={styles.filterRow}
       >
         {FILTERS.map((f) => {
@@ -326,13 +329,22 @@ const styles = StyleSheet.create({
   headerTitle: { fontFamily: typography.extraBold, fontSize: 22, color: Colors.textPrimary },
   headerSub: { fontFamily: typography.medium, fontSize: 12.5, color: Colors.textSecondary, marginTop: -2 },
 
-  filterRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
+  filterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 8,
+    minHeight: 38,
+    flexShrink: 0,
     borderRadius: 20,
     backgroundColor: Colors.surface,
     borderWidth: 1,
@@ -418,7 +430,8 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     maxWidth: 300,
   },
-  emptyBtn: { overflow: 'hidden',
+  emptyBtn: {
+    overflow: 'hidden',
     marginTop: 12,
     backgroundColor: Colors.primary,
     paddingHorizontal: 24,
