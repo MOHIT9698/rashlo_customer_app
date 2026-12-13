@@ -21,5 +21,12 @@ export const endPoints = {
         list: "/customer/orders",
         detail: (order_id: number | string) => `/customer/orders/${order_id}`,
         cancel: (order_id: number | string) => `/customer/orders/${order_id}/cancel`,
+    },
+    shops: {
+        list: (lat: number | undefined, long: number | undefined) => `/shops/search?latitude=${lat}&longitude=${long}&radius_km=5&limit=20&offset=0`,
+    },
+    trustedShop: {
+        set : "/customer/trusted-shop",
+        del : "/customer/trusted-shop"
     }
 }

@@ -1,14 +1,17 @@
 export interface Shop {
-  id: string;
+  id: number;
   name: string;
-  address: string;
+  phone_number: string;
+  full_address: string;
   latitude: number;
   longitude: number;
-  verified: boolean;         // manually verified by the platform — this is what backs "trusted"
-  deliveryRadiusKm: number;  // shop won't reliably deliver beyond this
-  openNow: boolean;
-  phone?: string;
-  categoriesServed: string[]; // category ids this shop stocks, e.g. 'atta', 'oil'
+  verified: boolean;
+  delivery_radius_km: number;
+  open_now: boolean;
+  categories_served: string[];
+  is_active: boolean;
+  distance_km: number;
+  delivers_here: boolean; // category ids this shop stocks, e.g. 'atta', 'oil'
 }
 
 
@@ -19,7 +22,7 @@ export const MOCK_USER_LOCATION = {
   longitude: 76.9905,
 };
 
-export const shops: Shop[] = [
+export const shops  = [
   {
     id: 'shop-1',
     name: 'FreshMart Grocery',
@@ -91,6 +94,6 @@ export const shops: Shop[] = [
   },
 ];
 
-export function getShopById(id: string): Shop | undefined {
+export function getShopById(id: string) {
   return shops.find((s) => s.id === id);
 }

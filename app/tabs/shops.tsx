@@ -1,4 +1,5 @@
 import AnimatedScreen from '@/components/animated_screen/AnimatedScreen';
+import MapView, { Marker, Region } from '@/components/maps/AppMap';
 import { calculateDistanceKm } from '@/constants/distance';
 import { MOCK_USER_LOCATION, Shop, shops } from '@/constants/shops';
 import { Colors } from '@/constants/theme';
@@ -20,14 +21,13 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import MapView, { Marker, Region } from '@/components/maps/AppMap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 type ViewMode = 'map' | 'list';
 type LocationStatus = 'loading' | 'granted' | 'denied';
 
 export default function ShopsScreen() {
-  const { trustedShopId, setTrustedShopId } = useShop();
+  const { shopsList, trustedShop,setTrustedShopApi,delTrustedShopApi } = useShop();
   const mapRef = useRef<MapView>(null);
 
   const [viewMode, setViewMode] = useState<ViewMode>('map');
@@ -82,9 +82,7 @@ export default function ShopsScreen() {
     );
   }, [shopsWithDistance, searchQuery]);
 
-  function getDistanceFor(shopId: string): number {
-    return shopsWithDistance.find((s) => s.shop.id === shopId)?.distanceKm ?? 0;
-  }
+
 
   function handleSelectFromSearch(shop: Shop) {
     setSearchQuery('');
@@ -116,12 +114,12 @@ export default function ShopsScreen() {
 
   function handleSetTrusted() {
     if (!selectedShop) return;
-    setTrustedShopId(selectedShop.id);
+    setTrustedShopApi(selectedShop.id);
     setSelectedShop(null);
   }
 
   function handleRemoveTrusted() {
-    setTrustedShopId(null);
+    delTrustedShopApi();
     setSelectedShop(null);
   }
 
@@ -135,186 +133,186 @@ export default function ShopsScreen() {
   return (
     <AnimatedScreen>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
-        {/* Header + view toggle */}
-        <View style={styles.header}>
-          <Text style={styles.headerTitle}>Shops</Text>
-          <View style={styles.toggleWrap}>
-            <TouchableOpacity
-              style={[styles.toggleButton, viewMode === 'map' && styles.toggleButtonActive]}
-              onPress={() => setViewMode('map')}
-            >
-              <Ionicons
-                name="map-outline"
-                size={16}
-                color={viewMode === 'map' ? '#FFFFFF' : Colors.primary}
-              />
-              <Text style={[styles.toggleText, viewMode === 'map' && styles.toggleTextActive]}>
-                Map
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.toggleButton, viewMode === 'list' && styles.toggleButtonActive]}
-              onPress={() => setViewMode('list')}
-            >
-              <Ionicons
-                name="list-outline"
-                size={16}
-                color={viewMode === 'list' ? '#FFFFFF' : Colors.primary}
-              />
-              <Text style={[styles.toggleText, viewMode === 'list' && styles.toggleTextActive]}>
-                List
-              </Text>
-            </TouchableOpacity>
+        <SafeAreaView style={styles.safeArea} edges={['top']}>
+          {/* Header + view toggle */}
+          <View style={styles.header}>
+            <Text style={styles.headerTitle}>Shops</Text>
+            <View style={styles.toggleWrap}>
+              <TouchableOpacity
+                style={[styles.toggleButton, viewMode === 'map' && styles.toggleButtonActive]}
+                onPress={() => setViewMode('map')}
+              >
+                <Ionicons
+                  name="map-outline"
+                  size={16}
+                  color={viewMode === 'map' ? '#FFFFFF' : Colors.primary}
+                />
+                <Text style={[styles.toggleText, viewMode === 'map' && styles.toggleTextActive]}>
+                  Map
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.toggleButton, viewMode === 'list' && styles.toggleButtonActive]}
+                onPress={() => setViewMode('list')}
+              >
+                <Ionicons
+                  name="list-outline"
+                  size={16}
+                  color={viewMode === 'list' ? '#FFFFFF' : Colors.primary}
+                />
+                <Text style={[styles.toggleText, viewMode === 'list' && styles.toggleTextActive]}>
+                  List
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
 
-        {/* Search bar shared by both views */}
-        <View style={styles.searchWrap}>
-          <Ionicons name="search" size={18} color="#8A8A8A" />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search shop name or area"
-            placeholderTextColor="#B0B0B0"
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-          />
+          {/* Search bar shared by both views */}
+          <View style={styles.searchWrap}>
+            <Ionicons name="search" size={18} color="#8A8A8A" />
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Search shop name or area"
+              placeholderTextColor="#B0B0B0"
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+            />
+            {searchQuery.length > 0 && (
+              <TouchableOpacity onPress={() => setSearchQuery('')}>
+                <Ionicons name="close-circle" size={18} color="#B0B0B0" />
+              </TouchableOpacity>
+            )}
+          </View>
+
+          {/* Search suggestions dropdown (works in both view modes) */}
           {searchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <Ionicons name="close-circle" size={18} color="#B0B0B0" />
-            </TouchableOpacity>
+            <View style={styles.suggestionsWrap}>
+              {filteredShops.length === 0 ? (
+                <Text style={styles.noResultsText}>No shops match "{searchQuery}"</Text>
+              ) : (
+                filteredShops.slice(0, 4).map(({ shop, distanceKm }) => (
+                  <TouchableOpacity
+                    key={shop.id}
+                    style={styles.suggestionRow}
+                    onPress={() => handleSelectFromSearch(shop)}
+                  >
+                    <Ionicons name="storefront-outline" size={16} color={Colors.primary} />
+                    <Text style={styles.suggestionText} numberOfLines={1}>
+                      {shop.name}
+                    </Text>
+                    <Text style={styles.suggestionAddress} numberOfLines={1}>
+                      {shop.address}
+                    </Text>
+                  </TouchableOpacity>
+                ))
+              )}
+            </View>
           )}
-        </View>
 
-        {/* Search suggestions dropdown (works in both view modes) */}
-        {searchQuery.length > 0 && (
-          <View style={styles.suggestionsWrap}>
-            {filteredShops.length === 0 ? (
-              <Text style={styles.noResultsText}>No shops match "{searchQuery}"</Text>
-            ) : (
-              filteredShops.slice(0, 4).map(({ shop, distanceKm }) => (
-                <TouchableOpacity
-                  key={shop.id}
-                  style={styles.suggestionRow}
-                  onPress={() => handleSelectFromSearch(shop)}
-                >
-                  <Ionicons name="storefront-outline" size={16} color={Colors.primary} />
-                  <Text style={styles.suggestionText} numberOfLines={1}>
-                    {shop.name}
-                  </Text>
-                  <Text style={styles.suggestionAddress} numberOfLines={1}>
-                    {shop.address}
-                  </Text>
-                </TouchableOpacity>
-              ))
-            )}
-          </View>
-        )}
+          {locationStatus === 'denied' && (
+            <View style={styles.locationBanner}>
+              <Ionicons name="information-circle-outline" size={16} color="#E8A33D" />
+              <Text style={styles.locationBannerText}>
+                Location access is off — showing shops near your default area instead.
+              </Text>
+            </View>
+          )}
 
-        {locationStatus === 'denied' && (
-          <View style={styles.locationBanner}>
-            <Ionicons name="information-circle-outline" size={16} color="#E8A33D" />
-            <Text style={styles.locationBannerText}>
-              Location access is off — showing shops near your default area instead.
-            </Text>
-          </View>
-        )}
-
-        {/* Map view */}
-        {viewMode === 'map' && (
-          <View style={styles.mapWrap}>
-            {locationStatus === 'loading' ? (
-              <View style={styles.loadingWrap}>
-                <ActivityIndicator size="large" color={Colors.primary} />
-              </View>
-            ) : (
-              <>
-                <MapView
-                  ref={mapRef}
-                  style={StyleSheet.absoluteFill}
-                  initialRegion={initialRegion}
-                  showsUserLocation={locationStatus === 'granted'}
-                  showsMyLocationButton={false}
-                >
-                  {shopsWithDistance.map(({ shop }) => {
-                    const isTrusted = shop.id === trustedShopId;
-                    const isSelected = shop.id === selectedShop?.id;
-                    return (
-                      <Marker
-                        key={shop.id}
-                        coordinate={{ latitude: shop.latitude, longitude: shop.longitude }}
-                        onPress={() => setSelectedShop(shop)}
-                        tracksViewChanges={isSelected || isTrusted}
-                      >
-                        <TouchableOpacity
-                          style={styles.markerWrap}
-                          activeOpacity={0.7}
+          {/* Map view */}
+          {viewMode === 'map' && (
+            <View style={styles.mapWrap}>
+              {locationStatus === 'loading' ? (
+                <View style={styles.loadingWrap}>
+                  <ActivityIndicator size="large" color={Colors.primary} />
+                </View>
+              ) : (
+                <>
+                  <MapView
+                    ref={mapRef}
+                    style={StyleSheet.absoluteFill}
+                    initialRegion={initialRegion}
+                    showsUserLocation={locationStatus === 'granted'}
+                    showsMyLocationButton={false}
+                  >
+                    {shopsList?.map(( shop ) => {
+                      const isTrusted = shop.id === trustedShop?.id;
+                      const isSelected = shop.id === selectedShop?.id;
+                      return (
+                        <Marker
+                          key={shop.id}
+                          coordinate={{ latitude: shop.latitude, longitude: shop.longitude }}
                           onPress={() => setSelectedShop(shop)}
+                          tracksViewChanges={isSelected || isTrusted}
                         >
-                          <View
-                            style={[
-                              styles.markerPin,
-                              isTrusted && styles.markerPinTrusted,
-                              isSelected && styles.markerPinSelected,
-                            ]}
+                          <TouchableOpacity
+                            style={styles.markerWrap}
+                            activeOpacity={0.7}
+                            onPress={() => setSelectedShop(shop)}
                           >
-                            <Text style={styles.markerIcon}>🏬</Text>
-                            {isTrusted && (
-                              <View style={styles.markerStar}>
-                                <Ionicons name="star" size={9} color="#FFFFFF" />
-                              </View>
-                            )}
-                          </View>
-                          <View style={styles.markerLabel}>
-                            <Text style={styles.markerLabelText} numberOfLines={1}>
-                              {shop.name}
-                            </Text>
-                          </View>
-                        </TouchableOpacity>
-                      </Marker>
-                    );
-                  })}
-                </MapView>
+                            <View
+                              style={[
+                                styles.markerPin,
+                                isTrusted && styles.markerPinTrusted,
+                                isSelected && styles.markerPinSelected,
+                              ]}
+                            >
+                              <Text style={styles.markerIcon}>🏬</Text>
+                              {isTrusted && (
+                                <View style={styles.markerStar}>
+                                  <Ionicons name="star" size={9} color="#FFFFFF" />
+                                </View>
+                              )}
+                            </View>
+                            <View style={styles.markerLabel}>
+                              <Text style={styles.markerLabelText} numberOfLines={1}>
+                                {shop.name}
+                              </Text>
+                            </View>
+                          </TouchableOpacity>
+                        </Marker>
+                      );
+                    })}
+                  </MapView>
 
-                <TouchableOpacity style={styles.recenterButton} onPress={handleRecenter}>
-                  <Ionicons name="locate" size={20} color={Colors.primary} />
-                </TouchableOpacity>
-              </>
-            )}
-          </View>
-        )}
+                  <TouchableOpacity style={styles.recenterButton} onPress={handleRecenter}>
+                    <Ionicons name="locate" size={20} color={Colors.primary} />
+                  </TouchableOpacity>
+                </>
+              )}
+            </View>
+          )}
 
-        {/* List view */}
-        {viewMode === 'list' && (
-          <FlatList
-            data={filteredShops}
-            keyExtractor={({ shop }) => shop.id}
-            contentContainerStyle={styles.listContent}
-            showsVerticalScrollIndicator={false}
-            ListEmptyComponent={
-              <Text style={styles.noResultsText}>No shops match your search.</Text>
-            }
-            renderItem={({ item }) => (
-              <ShopCard
-                shop={item.shop}
-                distanceKm={item.distanceKm}
-                isTrusted={item.shop.id === trustedShopId}
-                onPress={() => setSelectedShop(item.shop)}
-              />
-            )}
+          {/* List view */}
+          {viewMode === 'list' && (
+            <FlatList
+              data={shopsList ?? []}
+              keyExtractor={(shop) => shop.id.toString()}
+              contentContainerStyle={styles.listContent}
+              showsVerticalScrollIndicator={false}
+              ListEmptyComponent={
+                <Text style={styles.noResultsText}>No shops match your search.</Text>
+              }
+              renderItem={({ item }) => (
+                <ShopCard
+                  shop={item}
+                  distanceKm={item.distance_km}
+                  isTrusted={item.id === trustedShop?.id}
+                  onPress={() => setSelectedShop(item)}
+                />
+              )}
+            />
+          )}
+
+          <ShopDetailModal
+            visible={!!selectedShop}
+            shop={selectedShop}
+            distanceKm={selectedShop ? selectedShop?.distance_km : 0}
+            isTrusted={selectedShop?.id === trustedShop?.id}
+            onClose={() => setSelectedShop(null)}
+            onSetTrusted={handleSetTrusted}
+            onRemoveTrusted={handleRemoveTrusted}
           />
-        )}
-
-        <ShopDetailModal
-          visible={!!selectedShop}
-          shop={selectedShop}
-          distanceKm={selectedShop ? getDistanceFor(selectedShop.id) : 0}
-          isTrusted={selectedShop?.id === trustedShopId}
-          onClose={() => setSelectedShop(null)}
-          onSetTrusted={handleSetTrusted}
-          onRemoveTrusted={handleRemoveTrusted}
-        />
-      </SafeAreaView>
+        </SafeAreaView>
       </TouchableWithoutFeedback>
     </AnimatedScreen>
   );
@@ -333,9 +331,11 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#1A1A1A' },
   toggleWrap: {
     flexDirection: 'row',
-    backgroundColor: '#77ad956a',
+    backgroundColor: Colors.primaryTint,
     borderRadius: 12,
-    padding: 3,
+    borderWidth: 1,
+    borderColor: Colors.primary,
+
     gap: 3,
   },
   toggleButton: {

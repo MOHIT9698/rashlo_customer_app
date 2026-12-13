@@ -71,7 +71,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { showToast } = useToast();
   const { logout, isAuthenticated } = useAuth();
-  const { setTrustedShop } = useShop();
+  const { fetchShops,settingTrusterShop } = useShop();
   const [name, setName] = useState("User");
   const [lastName, setLastName] = useState("");
   const [fullName, setFullName] = useState("");
@@ -162,7 +162,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
 
   }
 
-  async function updateAddress(id: string, values: AddressFormValues) {
+  async function updateAddress(id: string, values: AddressFormValues,setDefault?:boolean) {
 
     try {
 
@@ -180,6 +180,10 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       if (result?.status || result?.data) {
         showToast(result?.msg ?? "Address updated successfully!", "success");
         fetchAddresses();
+        if(setDefault && values?.latitude && values?.longitude){
+          fetchShops(values?.latitude,values?.longitude)
+        }
+
         return true;
       } else {
         return false;
@@ -216,7 +220,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       ...values,
       is_default: true,
     }
-    updateAddress(id, data)
+    
+    updateAddress(id, data,true);
   }
 
   function setNotification(key: keyof NotificationPrefs, value: boolean) {
@@ -239,7 +244,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     setFullName('');
     setPhone('');
     setAddresses([]);
-    setTrustedShop(null);
+    settingTrusterShop(null);
     setNotifications({ orderUpdates: true, offers: false });
     setIsLoggedIn(false);
   }
@@ -252,7 +257,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     setIsLoggedIn(false);
     setAddresses([]);
     setFamilySizeState(1);
-    setTrustedShop(null);
+    settingTrusterShop(null);
     setNotifications({
       orderUpdates: true,
       offers: false,
@@ -306,7 +311,11 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
           latitude: address.latitude
         }))
       );
-      setTrustedShop(profile?.trusted_shop ?? {})
+      settingTrusterShop(profile?.trusted_shop ?? {});
+      const currentAddress = profile.addresses.find((ele) => ele?.is_default) ?? null;
+      if (currentAddress) {
+        fetchShops(currentAddress?.latitude, currentAddress?.longitude);
+      }
     } catch (error: any) {
       showToast(error?.message ?? "Failed to fetch profile:", "error");
     }

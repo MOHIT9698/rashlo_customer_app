@@ -1,5 +1,4 @@
 import { Order } from '@/constants/ordersData';
-import { getShopById } from '@/constants/shops';
 import { useCart } from '@/context/CartContext';
 import { useShop } from '@/context/ShopContext';
 import { useRouter } from 'expo-router';
@@ -8,10 +7,9 @@ import { Alert } from 'react-native';
 export function useReorder() {
   const router = useRouter();
   const { addToCart } = useCart();
-  const { trustedShopId } = useShop();
+  const { trustedShop } = useShop();
 
   return function reorder(order: Order) {
-    const trustedShop = trustedShopId ? getShopById(trustedShopId) : undefined;
     const itemCount = order.items.reduce((sum, i) => sum + i.qty, 0);
 
     // Real-world case: the old order came from a different shop than the one
