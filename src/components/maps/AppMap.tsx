@@ -1,5 +1,3 @@
-// react-native-maps has no web build, so it is only loaded on iOS / Android.
-// In the browser the WebMap stand-in (a placeholder tile with the same API) is used.
 import { Platform } from 'react-native';
 import type RNMapView from 'react-native-maps';
 
@@ -12,5 +10,11 @@ const maps = Platform.OS === 'web' ? WebMap : require('react-native-maps');
 
 const MapView = maps.default as typeof RNMapView;
 type MapView = RNMapView;
+
 export const Marker = maps.Marker as typeof import('react-native-maps').Marker;
+
+// Falls back to a no-op component if the platform's map module has no Polyline (e.g. web)
+const NoopPolyline = () => null;
+export const Polyline = (maps.Polyline ?? NoopPolyline) as typeof import('react-native-maps').Polyline;
+
 export default MapView;
