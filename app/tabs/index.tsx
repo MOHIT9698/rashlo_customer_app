@@ -1,4 +1,5 @@
 import AnimatedScreen from '@/components/animated_screen/AnimatedScreen';
+import GradientFill from '@/components/common_ui/GradientFill';
 import { categorySections, getCategoriesBySection, getTotalItemCount } from '@/constants/Rashancategories';
 import { useCart } from '@/context/CartContext';
 import { getInitials, useProfile } from '@/context/ProfileContext';
@@ -54,10 +55,14 @@ export default function HomeScreen() {
               style={styles.avatar}
               activeOpacity={0.8}
               onPress={() => router.push('/profile')}
-            >
+            ><GradientFill />
               <Text style={styles.avatarText}>{getInitials(fullName)}</Text>
             </TouchableOpacity>
           </View>
+
+
+          {/* 2. Promo banner */}
+          <PromoBanner onShopNow={handleShopNow} />
 
           {/* 1. Trusted shop */}
           <TrustedShop />
@@ -77,8 +82,6 @@ export default function HomeScreen() {
             </Text>
           </TouchableOpacity>
 
-          {/* 2. Promo banner */}
-          <PromoBanner onShopNow={handleShopNow} />
 
           {/* 3. Order again (returning customers only — hides itself otherwise) */}
           <OrderAgainRow />
@@ -106,7 +109,7 @@ export default function HomeScreen() {
             activeOpacity={0.8}
             onPress={() => router.push('/search')}
           >
-            <Ionicons name="help-circle-outline" size={20} color="#3E9142" />
+            <Ionicons name="help-circle-outline" size={20} color="#F4511E" />
             <View style={{ flex: 1 }}>
               <Text style={styles.customCtaTitle}>Can't find what you need?</Text>
               <Text style={styles.customCtaText}>Search, or add any item yourself.</Text>
@@ -133,11 +136,11 @@ const styles = StyleSheet.create({
   },
   greeting: { fontSize: 13, color: '#8A8A8A' },
   headerTitle: { fontSize: 20, fontWeight: '700', color: '#1A1A1A', marginTop: 2 },
-  avatar: {
+  avatar: { overflow: 'hidden',
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: '#3E9142',
+    backgroundColor: '#F4511E',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -169,7 +172,7 @@ const styles = StyleSheet.create({
     marginTop: 26,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: '#3E9142',
+    borderColor: '#F4511E',
   },
   customCtaTitle: { fontSize: 13, fontWeight: '700', color: '#1A1A1A' },
   customCtaText: { fontSize: 11, color: '#8A8A8A', marginTop: 2 },

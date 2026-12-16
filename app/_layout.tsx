@@ -74,13 +74,13 @@ export default function RootLayout() {
   return (
     <ToastProvider>
       <AuthProvider>
-        <ProfileProvider>
-          <ShopProvider>
+        <ShopProvider>
+          <ProfileProvider>
             <CartProvider>
               <RootNavigator />
             </CartProvider>
-          </ShopProvider>
-        </ProfileProvider>
+          </ProfileProvider>
+        </ShopProvider>
       </AuthProvider>
     </ToastProvider>
   );

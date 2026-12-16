@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F3F6F3",
+    backgroundColor:Colors.background,
     borderRadius: 14,
     borderWidth: 1.5,
     borderColor: "#E4E9E4",

@@ -3,7 +3,7 @@ import axios, {
   AxiosError,
   InternalAxiosRequestConfig,
 } from "axios";
-import * as SecureStore from "expo-secure-store";
+import { secureStorage } from "@/utils/secureStorage";
 
 import { API_BASE_URL } from "@/config/env";
 import { AuthSession, RefreshResponse } from "@/types/auth";
@@ -74,7 +74,7 @@ const expireSession = async () => {
   authToken = null;
 
   try {
-    await SecureStore.deleteItemAsync(AUTH_STORAGE_KEY);
+    await secureStorage.removeItem(AUTH_STORAGE_KEY);
   } finally {
     onSessionExpired?.();
     isExpiringSession = false;
@@ -101,7 +101,7 @@ const refreshAccessToken = async (): Promise<string> => {
     let session: AuthSession;
 
     try {
-      const saved = await SecureStore.getItemAsync(AUTH_STORAGE_KEY);
+      const saved = await secureStorage.getItem(AUTH_STORAGE_KEY);
 
       if (!saved) {
         throw new Error("No saved authentication session");
@@ -164,7 +164,7 @@ const refreshAccessToken = async (): Promise<string> => {
       expires_in: refreshed.expires_in,
     };
 
-    await SecureStore.setItemAsync(
+    await secureStorage.setItem(
       AUTH_STORAGE_KEY,
       JSON.stringify(updatedSession)
     );

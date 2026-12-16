@@ -1,3 +1,4 @@
+import { goBack } from '@/utils/navigation';
 import ItemFormModal, { ItemFormValues } from '@/components/item_form_modal/ItemFormModal';
 import { useCart } from '@/context/CartContext';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,6 +17,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { buildRationPlan, getKitQuantity, RationLine } from '../../constants/Rashan';
 import { MAX_FAMILY_SIZE, useProfile } from '../../context/ProfileContext';
+import GradientFill from '@/components/common_ui/GradientFill';
 
 export default function RationKitScreen() {
   const router = useRouter();
@@ -104,7 +106,7 @@ export default function RationKitScreen() {
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <View style={styles.header}>
         <TouchableOpacity
-          onPress={() => router.back()}
+          onPress={() => goBack(router)}
           style={styles.iconButton}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
@@ -134,7 +136,7 @@ export default function RationKitScreen() {
               disabled={members <= 1}
               onPress={() => changeMembers(members - 1)}
             >
-              <Ionicons name="remove" size={18} color="#3E9142" />
+              <Ionicons name="remove" size={18} color="#F4511E" />
             </TouchableOpacity>
             <Text style={styles.stepperValue}>{members}</Text>
             <TouchableOpacity
@@ -142,7 +144,7 @@ export default function RationKitScreen() {
               disabled={members >= MAX_FAMILY_SIZE}
               onPress={() => changeMembers(members + 1)}
             >
-              <Ionicons name="add" size={18} color="#3E9142" />
+              <Ionicons name="add" size={18} color="#F4511E" />
             </TouchableOpacity>
           </View>
         </View>
@@ -179,7 +181,7 @@ export default function RationKitScreen() {
           activeOpacity={0.8}
           onPress={() => setCustomModal(true)}
         >
-          <Ionicons name="add-circle-outline" size={20} color="#3E9142" />
+          <Ionicons name="add-circle-outline" size={20} color="#F4511E" />
           <Text style={styles.addCustomText}>Add something else to this list</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -193,7 +195,7 @@ export default function RationKitScreen() {
           activeOpacity={0.85}
           disabled={!canAdd}
           onPress={handleAddToCart}
-        >
+        >{canAdd && <GradientFill />}
           <Ionicons name="cart-outline" size={18} color="#FFFFFF" />
           <Text style={styles.primaryButtonText}>
             {selected.length === 0
@@ -247,7 +249,7 @@ function Section({
                   <Ionicons
                     name={line.included ? 'checkbox' : 'square-outline'}
                     size={24}
-                    color={line.included ? '#3E9142' : '#B0B0B0'}
+                    color={line.included ? '#F4511E' : '#B0B0B0'}
                   />
                 </TouchableOpacity>
                 <Text style={styles.lineIcon}>{line.icon}</Text>
@@ -374,13 +376,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     borderWidth: 1.5,
-    borderColor: '#3E9142',
+    borderColor: '#F4511E',
     borderStyle: 'dashed',
     borderRadius: 14,
     paddingVertical: 13,
     marginTop: 20,
   },
-  addCustomText: { color: '#3E9142', fontSize: 14, fontWeight: '700' },
+  addCustomText: { color: '#F4511E', fontSize: 14, fontWeight: '700' },
 
   footer: {
     padding: 16,
@@ -389,12 +391,12 @@ const styles = StyleSheet.create({
     borderTopColor: '#EFEFEF',
   },
   errorText: { fontSize: 12, color: '#E03C31', textAlign: 'center', marginBottom: 8 },
-  primaryButton: {
+  primaryButton: { overflow: 'hidden',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#3E9142',
+    backgroundColor: '#F4511E',
     borderRadius: 14,
     paddingVertical: 15,
   },

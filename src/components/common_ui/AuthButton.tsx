@@ -1,5 +1,6 @@
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity } from "react-native";
 import { Colors, typography } from "../../constants/theme";
+import GradientFill from '@/components/common_ui/GradientFill';
 
 interface AuthButtonProps {
   title: string;
@@ -19,7 +20,7 @@ const AuthButton = ({ title, onPress, loading = false, disabled = false }: AuthB
       disabled={inactive}
       accessibilityRole="button"
       accessibilityState={{ disabled: inactive, busy: loading }}
-    >
+    >{!inactive && <GradientFill />}
       {loading ? (
         <ActivityIndicator color="#FFFFFF" />
       ) : (
@@ -32,7 +33,7 @@ const AuthButton = ({ title, onPress, loading = false, disabled = false }: AuthB
 export default AuthButton;
 
 const styles = StyleSheet.create({
-  button: {
+  button: { overflow: 'hidden',
     height: 54,
     borderRadius: 27,
     backgroundColor: Colors.primary,

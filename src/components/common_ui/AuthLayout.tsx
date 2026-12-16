@@ -62,7 +62,7 @@ export function AuthHeader({ icon, title, subtitle, highlight }: AuthHeaderProps
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  safe: { flex: 1, backgroundColor: "#F4F8F4", },
+  safe: { flex: 1, backgroundColor: Colors.primaryTint, },
   blobTop: {
     position: "absolute",
     top: -90,
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     width: 300,
     height: 300,
     borderRadius: "100%",
-    backgroundColor: "#E3F1E3",
+    backgroundColor: "#f4501ea5",
   },
   blobBottom: {
     position: "absolute",
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     width: 280,
     height: 280,
     borderRadius: "100%",
-    backgroundColor: "#E3F1E3",
+    backgroundColor: "#f4501ea5",
   },
   topBar: {
     paddingHorizontal: 16,

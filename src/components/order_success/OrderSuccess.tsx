@@ -4,7 +4,7 @@ import { Animated, Dimensions, Easing, Modal, StyleSheet, Text, View } from 'rea
 
 const { width: W, height: H } = Dimensions.get('window');
 
-const GREEN = '#1E8E4E';
+const GREEN = '#F4511E'; // brand primary (Colors.primary)
 const CONFETTI_COLORS = ['#FFFFFF', '#FFD54F', '#FF8A65', '#81D4FA', '#F48FB1', '#C5E1A5', '#FFF59D'];
 const PARTICLE_COUNT = 44;
 

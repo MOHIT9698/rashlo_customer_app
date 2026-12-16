@@ -32,7 +32,7 @@ export default function ShopDetailModal({
 }: ShopDetailModalProps) {
   if (!shop) return null;
 
-  const outOfRange = distanceKm > shop.deliveryRadiusKm;
+  const outOfRange = distanceKm > shop.delivery_radius_km;
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -54,7 +54,7 @@ export default function ShopDetailModal({
                 <Ionicons name="checkmark-circle" size={18} color={Colors.primary} />
               )}
             </View>
-            <Text style={styles.address}>{shop.address}</Text>
+            <Text style={styles.address}>{shop.full_address}</Text>
           </View>
           <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
             <Ionicons name="close" size={22} color="#1A1A1A" />
@@ -69,11 +69,11 @@ export default function ShopDetailModal({
           <View
             style={[
               styles.metaChip,
-              { backgroundColor: shop.openNow ? '#E4F6E9' : '#FDEAEA' },
+              { backgroundColor: shop.open_now ? '#E4F6E9' : '#FDEAEA' },
             ]}
           >
-            <Text style={[styles.metaChipText, { color: shop.openNow ? '#1E9E4C' : '#E03C31' }]}>
-              {shop.openNow ? 'Open now' : 'Closed'}
+            <Text style={[styles.metaChipText, { color: shop.open_now ? '#1E9E4C' : '#E03C31' }]}>
+              {shop.open_now ? 'Open now' : 'Closed'}
             </Text>
           </View>
           {shop.verified && (
@@ -87,7 +87,7 @@ export default function ShopDetailModal({
           <View style={styles.warningBox}>
             <Ionicons name="warning-outline" size={16} color="#E8A33D" />
             <Text style={styles.warningText}>
-              This shop's usual delivery range is {shop.deliveryRadiusKm}km — you're a bit
+              This shop's usual delivery range is {shop.delivery_radius_km}km — you're a bit
               outside that, so delivery may take longer or not be available.
             </Text>
           </View>
@@ -95,7 +95,7 @@ export default function ShopDetailModal({
 
         <Text style={styles.sectionLabel}>Usually stocks</Text>
         <View style={styles.categoryRow}>
-          {shop.categoriesServed.map((cat) => (
+          {shop.categories_served.map((cat) => (
             <View key={cat} style={styles.categoryChip}>
               <Text style={styles.categoryChipText}>{cat}</Text>
             </View>

@@ -12,6 +12,7 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
+import GradientFill from '@/components/common_ui/GradientFill';
 
 export interface ItemFormValues {
   name: string;
@@ -130,7 +131,7 @@ export default function ItemFormModal({
             activeOpacity={0.85}
             disabled={!isValid}
             onPress={handleSave}
-          >
+          >{isValid && <GradientFill />}
             <Text style={styles.saveButtonText}>
               {mode === 'add' ? 'Add to Cart' : 'Save Changes'}
             </Text>
@@ -217,7 +218,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: Colors.primary,
   },
-  saveButton: {
+  saveButton: { overflow: 'hidden',
     backgroundColor: Colors.primary,
     borderRadius: 14,
     paddingVertical: 14,

@@ -1,3 +1,5 @@
+import { itemImages } from '@/constants/itemImages';
+import { goBack } from '@/utils/navigation';
 import ItemFormModal, { ItemFormValues } from '@/components/item_form_modal/ItemFormModal';
 import { getTotalItemCount } from '@/constants/Rashancategories';
 import { getPopularItems, searchCatalog, searchCategories, SearchResult } from '@/constants/Search';
@@ -65,7 +67,7 @@ export default function SearchScreen() {
   const customRow = (
     <TouchableOpacity style={styles.customRow} activeOpacity={0.8} onPress={openCustom}>
       <View style={styles.customIcon}>
-        <Ionicons name="add" size={20} color="#3E9142" />
+        <Ionicons name="add" size={20} color="#F4511E" />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.customTitle}>
@@ -80,7 +82,7 @@ export default function SearchScreen() {
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
         <TouchableOpacity
-          onPress={() => router.back()}
+          onPress={() => goBack(router)}
           style={styles.backButton}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
@@ -177,8 +179,8 @@ export default function SearchScreen() {
           renderItem={({ item: result }) => (
             <TouchableOpacity style={styles.resultRow} activeOpacity={0.75} onPress={() => openItem(result)}>
               <View style={styles.resultIcon}>
-                {result.item.image ? (
-                  <Image source={{ uri: result.item.image }} style={styles.resultImage} />
+                {itemImages[result.item.id] || result.item.image ? (
+                  <Image source={itemImages[result.item.id] ?? { uri: result.item.image }} style={styles.resultImage} />
                 ) : (
                   <Text style={{ fontSize: 22 }}>{result.item.icon}</Text>
                 )}
@@ -290,7 +292,7 @@ const styles = StyleSheet.create({
     padding: 14,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: '#3E9142',
+    borderColor: '#F4511E',
   },
   customIcon: {
     width: 38,

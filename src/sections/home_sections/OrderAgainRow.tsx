@@ -2,6 +2,7 @@ import { Order, orders } from '@/constants/ordersData';
 import { Ionicons } from '@expo/vector-icons';
 import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useReorder } from '../../constants/Reorder';
+import GradientFill from '@/components/common_ui/GradientFill';
 
 export default function OrderAgainRow() {
   const reorder = useReorder();
@@ -31,7 +32,7 @@ function OrderCard({ order, onReorder }: { order: Order; onReorder: () => void }
     <View style={styles.card}>
       <View style={styles.cardTop}>
         <View style={styles.iconWrap}>
-          <Ionicons name="repeat" size={16} color="#3E9142" />
+          <Ionicons name="repeat" size={16} color="#F4511E" />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.shopName} numberOfLines={1}>
@@ -46,7 +47,7 @@ function OrderCard({ order, onReorder }: { order: Order; onReorder: () => void }
         {extra > 0 ? ` +${extra} more` : ''}
       </Text>
 
-      <TouchableOpacity style={styles.button} activeOpacity={0.85} onPress={onReorder}>
+      <TouchableOpacity style={styles.button} activeOpacity={0.85} onPress={onReorder}><GradientFill />
         <Text style={styles.buttonText}>Reorder</Text>
       </TouchableOpacity>
     </View>
@@ -84,8 +85,8 @@ const styles = StyleSheet.create({
   shopName: { fontSize: 13, fontWeight: '700', color: '#1A1A1A' },
   date: { fontSize: 11, color: '#8A8A8A', marginTop: 1 },
   items: { fontSize: 12, color: '#6B6B6B', lineHeight: 17, marginTop: 10, minHeight: 34 },
-  button: {
-    backgroundColor: '#3E9142',
+  button: { overflow: 'hidden',
+    backgroundColor: '#F4511E',
     borderRadius: 10,
     paddingVertical: 9,
     alignItems: 'center',

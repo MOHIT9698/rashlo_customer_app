@@ -12,6 +12,7 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
+import GradientFill from '@/components/common_ui/GradientFill';
 
 interface ProfileEditModalProps {
   visible: boolean;
@@ -138,7 +139,7 @@ export default function ProfileEditModal({
                 l_name: trimmedLastName,
               })
             }
-          >
+          >{isValid && <GradientFill />}
             <Text style={styles.saveButtonText}>Save Changes</Text>
           </TouchableOpacity>
         </View>
@@ -219,8 +220,8 @@ const styles = StyleSheet.create({
     marginTop: 6,
     lineHeight: 15,
   },
-  saveButton: {
-    backgroundColor: '#3E9142',
+  saveButton: { overflow: 'hidden',
+    backgroundColor: '#F4511E',
     borderRadius: 14,
     paddingVertical: 14,
     alignItems: 'center',

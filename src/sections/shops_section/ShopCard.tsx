@@ -30,13 +30,13 @@ export default function ShopCard({ shop, distanceKm, isTrusted, onPress }: ShopC
           {shop.verified && <Ionicons name="checkmark-circle" size={14} color="#3B7FB0" />}
         </View>
         <Text style={styles.address} numberOfLines={1}>
-          {shop.address}
+          {shop.full_address}
         </Text>
         <View style={styles.metaRow}>
           <Text style={styles.metaText}>{formatDistance(distanceKm)}</Text>
           <View style={styles.dot} />
-          <Text style={[styles.metaText, { color: shop.openNow ? '#1E9E4C' : '#E03C31' }]}>
-            {shop.openNow ? 'Open now' : 'Closed'}
+          <Text style={[styles.metaText, { color: shop.open_now ? '#1E9E4C' : '#E03C31' }]}>
+            {shop.open_now ? 'Open now' : 'Closed'}
           </Text>
         </View>
       </View>
