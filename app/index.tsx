@@ -1,17 +1,12 @@
-
-import { useAuth } from '@/context/AuthContext';
-import { Redirect } from 'expo-router';
+import { useAuth } from "@/context/AuthContext";
+import { Redirect } from "expo-router";
 
 export default function Index() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user,userType } = useAuth();
 
-  // Wait until SecureStore session restoration is complete.
-  if (isLoading) {
-    return null;
-  }
+  if (isLoading) return null;
+  if (!isAuthenticated) return <Redirect href="/welcome" />;
+  if (!userType) return null;
 
-  // Decide the first screen based on the saved login session.
-  return (
-    <Redirect href={isAuthenticated ? '/tabs' : '/welcome'} />
-  );
+  return <Redirect href={userType === "store" ? "/store" : "/customer/tabs"} />;
 }

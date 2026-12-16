@@ -1,4 +1,3 @@
-
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { ProfileProvider } from "@/context/ProfileContext";
@@ -18,42 +17,47 @@ import { Stack, usePathname, useRouter } from "expo-router";
 import { useEffect } from "react";
 
 function RootNavigator() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, userType } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
 
   useEffect(() => {
-    if (isLoading || pathname === '/') {
+      console.log("NAV CHECK", { pathname, isAuthenticated, isLoading, userType });
+
+    if (isLoading || pathname === "/") return;
+
+    const isPublicRoute =
+      pathname === "/welcome" || pathname.startsWith("/auth");
+
+    // Not logged in -> only public routes allowed
+    if (!isAuthenticated) {
+      if (!isPublicRoute) router.replace("/welcome");
       return;
     }
 
-    const isPublicRoute =
-      pathname === '/welcome' ||
-      pathname.startsWith('/auth');
+    // Logged in but role not loaded yet -> wait
+    if (!userType) return;
 
-    if (isAuthenticated && isPublicRoute) {
-      router.replace('/tabs');
-    } else if (!isAuthenticated && !isPublicRoute) {
-      router.replace('/welcome');
+    const home = userType === "store" ? "/store" : "/customer/tabs";
+
+    if (isPublicRoute) {
+      router.replace(home);
+    } else if (pathname.startsWith("/customer") && userType !== "customer") {
+      router.replace(home);
+    } else if (pathname.startsWith("/store") && userType !== "store") {
+      router.replace(home);
     }
-  }, [isAuthenticated, isLoading, pathname]);
+  }, [isAuthenticated, isLoading, userType, pathname]);
 
-  if (isLoading) {
-    return null;
-  }
+  if (isLoading) return null;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="index" />
       <Stack.Screen name="welcome" />
       <Stack.Screen name="auth" />
-      <Stack.Screen name="tabs" />
-      <Stack.Screen
-        name="add-item/[categoryId]"
-        options={{ presentation: "modal" }}
-      />
-      <Stack.Screen name="order/[id]" />
-      <Stack.Screen name="profile" />
-      <Stack.Screen name="checkout" />
+      <Stack.Screen name="customer" />
+      <Stack.Screen name="store" />
     </Stack>
   );
 }
@@ -67,9 +71,7 @@ export default function RootLayout() {
     NunitoSans_800ExtraBold,
   });
 
-  if (!fontsLoaded) {
-    return null;
-  }
+  if (!fontsLoaded) return null;
 
   return (
     <ToastProvider>

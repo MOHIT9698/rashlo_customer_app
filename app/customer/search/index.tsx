@@ -1,9 +1,9 @@
-import { itemImages } from '@/constants/itemImages';
-import { goBack } from '@/utils/navigation';
 import ItemFormModal, { ItemFormValues } from '@/components/item_form_modal/ItemFormModal';
+import { itemImages } from '@/constants/itemImages';
 import { getTotalItemCount } from '@/constants/Rashancategories';
 import { getPopularItems, searchCatalog, searchCategories, SearchResult } from '@/constants/Search';
 import { useCart } from '@/context/CartContext';
+import { goBack } from '@/utils/navigation';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -40,7 +40,7 @@ export default function SearchScreen() {
   );
 
   function openItem(result: SearchResult) {
-    router.push(`/add-item/${result.category.id}?itemId=${result.item.id}`);
+    router.push(`/customer/add-item/${result.category.id}?itemId=${result.item.id}`);
   }
 
   function openCustom() {
@@ -60,7 +60,7 @@ export default function SearchScreen() {
     setCustomModalVisible(false);
     Alert.alert('Added to cart', `${values.name} was added as a custom item.`, [
       { text: 'Keep searching', style: 'cancel' },
-      { text: 'View cart', onPress: () => router.replace('/tabs/cart') },
+      { text: 'View cart', onPress: () => router.replace('/customer/tabs/cart') },
     ]);
   }
 
@@ -153,7 +153,7 @@ export default function SearchScreen() {
                       key={c.id}
                       style={styles.chip}
                       activeOpacity={0.8}
-                      onPress={() => router.push(`/add-item/${c.id}`)}
+                      onPress={() => router.push(`/customer/add-item/${c.id}`)}
                     >
                       <Text style={styles.chipIcon}>{c.icon}</Text>
                       <Text style={styles.chipText}>{c.name}</Text>

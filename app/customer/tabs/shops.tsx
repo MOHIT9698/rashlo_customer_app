@@ -1,7 +1,8 @@
 import AnimatedScreen from '@/components/animated_screen/AnimatedScreen';
 // NOTE: AppMap must also export Polyline (re-export it from react-native-maps, see notes)
 import MapView, { Marker, Polyline, Region } from '@/components/maps/AppMap';
-import { calculateDistanceKm } from '@/constants/distance';
+import { calculateDistanceKm, formatDistance } from '@/constants/distance';
+import { formatDuration, isValidCoord, useAddressCoords, useRoute } from '@/constants/routeService';
 import { MOCK_USER_LOCATION, Shop, shops } from '@/constants/shops';
 import { Colors } from '@/constants/theme';
 import { Address, AddressLabel, useProfile } from '@/context/ProfileContext';
@@ -25,13 +26,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  formatDistance,
-  formatDuration,
-  isValidCoord,
-  useAddressCoords,
-  useRoute
-} from '../../src/constants/routeService'; // adjust the path to where you put routeService.ts
+
 
 type ViewMode = 'map' | 'list';
 type LocationStatus = 'loading' | 'granted' | 'denied';
@@ -311,7 +306,7 @@ export default function ShopsScreen() {
             reason={reason}
             loading={routeLoading}
             route={route}
-            onChangeAddress={() => router.push('/profile')}
+            onChangeAddress={() => router.push('/customer/profile')}
             onRetry={retry}
           />}
 

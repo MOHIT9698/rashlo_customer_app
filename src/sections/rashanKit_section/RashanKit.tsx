@@ -1,6 +1,7 @@
-import { goBack } from '@/utils/navigation';
+import GradientFill from '@/components/common_ui/GradientFill';
 import ItemFormModal, { ItemFormValues } from '@/components/item_form_modal/ItemFormModal';
 import { useCart } from '@/context/CartContext';
+import { goBack } from '@/utils/navigation';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -17,7 +18,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { buildRationPlan, getKitQuantity, RationLine } from '../../constants/Rashan';
 import { MAX_FAMILY_SIZE, useProfile } from '../../context/ProfileContext';
-import GradientFill from '@/components/common_ui/GradientFill';
 
 export default function RationKitScreen() {
   const router = useRouter();
@@ -99,7 +99,7 @@ export default function RationKitScreen() {
         isCustom: l.isCustom,
       });
     });
-    router.replace('/tabs/cart');
+    router.replace('/customer/tabs/cart');
   }
 
   return (

@@ -1,6 +1,7 @@
 import { apiRequest } from '@/api/apiClient';
 import { endPoints } from '@/api/endPoints';
 import BrandBadge from '@/components/common_ui/BrandBadge';
+import GradientFill from '@/components/common_ui/GradientFill';
 import { categoryImages } from '@/constants/categoryImages';
 import { itemImages } from '@/constants/itemImages';
 import {
@@ -31,7 +32,6 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import GradientFill from '@/components/common_ui/GradientFill';
 
 export default function OrderDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -97,13 +97,13 @@ export default function OrderDetailScreen() {
         isCustom: line.is_custom,
       });
     }
-    router.push('/tabs/cart');
+    router.push('/customer/tabs/cart');
   };
 
   const header = (
     <View style={styles.header}>
       <TouchableOpacity
-        onPress={() => goBack(router, '/tabs/orders')}
+        onPress={() => goBack(router, '/customer/tabs/orders')}
         style={styles.iconBtn}
         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         accessibilityLabel="Go back"

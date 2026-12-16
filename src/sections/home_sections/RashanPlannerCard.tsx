@@ -1,8 +1,8 @@
+import GradientFill from '@/components/common_ui/GradientFill';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { MAX_FAMILY_SIZE, useProfile } from '../../context/ProfileContext';
-import GradientFill from '@/components/common_ui/GradientFill';
 
 export default function RationPlannerCard() {
   const router = useRouter();
@@ -44,7 +44,7 @@ export default function RationPlannerCard() {
       <TouchableOpacity
         style={styles.button}
         activeOpacity={0.85}
-        onPress={() => router.push('/ration-kit')}
+        onPress={() => router.push('/customer/ration-kit')}
       ><GradientFill />
         <Text style={styles.buttonText}>Create my ration list</Text>
         <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />

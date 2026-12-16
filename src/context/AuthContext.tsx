@@ -14,12 +14,14 @@ import {
   setSessionExpiredHandler,
 } from "@/api/apiClient";
 
+import { UserType } from "@/constants/formData";
 import { AuthSession, AuthUser } from "@/types/auth";
 
 const AUTH_STORAGE_KEY = "rashloo_auth_session";
 
 interface AuthContextType {
   user: AuthUser | null;
+  userType: UserType | null;
   session: AuthSession | null;
   isAuthenticated: boolean;
   isLoading: boolean;
@@ -117,6 +119,7 @@ export const AuthProvider = ({
         isLoading,
         login,
         logout,
+        userType:session?.user?.user_type ?? null
       }}
     >
       {children}

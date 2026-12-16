@@ -181,7 +181,7 @@ export default function ProfileScreen() {
     if (!trustedShop) {
       Alert.alert('No trusted shop yet', 'Choose a trusted shop first, then you can call them from here.', [
         { text: 'Not now', style: 'cancel' },
-        { text: 'Choose shop', onPress: () => router.push('/tabs/shops') },
+        { text: 'Choose shop', onPress: () => router.push('/customer/tabs/shops') },
       ]);
       return;
     }
@@ -269,7 +269,7 @@ export default function ProfileScreen() {
                     {trustedShop.full_address}
                   </Text>
                 </View>
-                <TouchableOpacity onPress={() => router.push('/tabs/shops')}>
+                <TouchableOpacity onPress={() => router.push('/customer/tabs/shops')}>
                   <Text style={styles.changeLink}>Change</Text>
                 </TouchableOpacity>
               </View>
@@ -278,7 +278,7 @@ export default function ProfileScreen() {
                 icon="storefront-outline"
                 label="Choose your trusted shop"
                 subtitle="You need one to place orders"
-                onPress={() => router.push('/tabs/shops')}
+                onPress={() => router.push('/customer/tabs/shops')}
               />
             )}
           </ProfileSection>
@@ -293,7 +293,7 @@ export default function ProfileScreen() {
                   ? `${orderCount} ${orderCount === 1 ? 'order' : 'orders'} so far`
                   : 'No orders yet'
               }
-              onPress={() => router.push('/tabs/orders')}
+              onPress={() => router.push('/customer/tabs/orders')}
             />
 
           </ProfileSection>

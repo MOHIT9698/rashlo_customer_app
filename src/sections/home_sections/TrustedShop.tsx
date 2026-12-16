@@ -4,10 +4,10 @@ import { useShop } from '@/context/ShopContext';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import {
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 
 const TrustedShop = () => {
@@ -15,7 +15,7 @@ const TrustedShop = () => {
   const router = useRouter();
 
   const handleChangeShop = () => {
-    router.push('/tabs/shops');
+    router.push('/customer/tabs/shops');
   };
 
   if (!trustedShop) {

@@ -70,7 +70,7 @@ const ProfileContext = createContext<ProfileContextType | undefined>(undefined);
 export function ProfileProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { showToast } = useToast();
-  const { logout, isAuthenticated } = useAuth();
+  const { logout, isAuthenticated,userType } = useAuth();
   const { fetchShops,settingTrusterShop } = useShop();
   const [name, setName] = useState("User");
   const [lastName, setLastName] = useState("");
@@ -322,7 +322,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && userType === "customer") {
       fetchProfile();
     } else {
       clearProfile();

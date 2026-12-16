@@ -267,7 +267,7 @@ export default function CheckoutScreen() {
 
     // Called by <OrderSuccess /> after ~3 seconds
     function handleSuccessFinish() {
-        router.replace('/tabs/orders');
+        router.replace('/customer/tabs/orders');
     }
 
     /* ------------------------------ empty cart -------------------------------- */
@@ -287,7 +287,7 @@ export default function CheckoutScreen() {
                         <Text style={styles.emptyIcon}>🛒</Text>
                         <Text style={styles.emptyTitle}>Nothing to check out</Text>
                         <Text style={styles.emptySubtitle}>Your cart is empty. Add some items to place an order.</Text>
-                        <TouchableOpacity style={styles.browseButton} activeOpacity={0.85} onPress={() => router.replace('/tabs')}><GradientFill />
+                        <TouchableOpacity style={styles.browseButton} activeOpacity={0.85} onPress={() => router.replace('/customer/tabs')}><GradientFill />
                             <Text style={styles.browseButtonText}>Browse Categories</Text>
                         </TouchableOpacity>
                     </View>
@@ -364,13 +364,13 @@ export default function CheckoutScreen() {
                                         <Text style={styles.metaText} numberOfLines={1}>{shop.area}</Text>
                                     </View>
                                     {!locked && (
-                                        <TouchableOpacity onPress={guarded(() => router.push('/tabs/shops'))}>
+                                        <TouchableOpacity onPress={guarded(() => router.push('/customer/tabs/shops'))}>
                                             <Text style={styles.link}>Change</Text>
                                         </TouchableOpacity>
                                     )}
                                 </View>
                             ) : (
-                                <TouchableOpacity style={styles.row} onPress={guarded(() => router.push('/tabs/shops'))}>
+                                <TouchableOpacity style={styles.row} onPress={guarded(() => router.push('/customer/tabs/shops'))}>
                                     <Text style={[styles.link, { flex: 1 }]}>Choose a trusted shop</Text>
                                     <Ionicons name="chevron-forward" size={18} color={Colors.textSecondary} />
                                 </TouchableOpacity>
@@ -424,7 +424,7 @@ export default function CheckoutScreen() {
                                                 <Text style={styles.metaText}>{address.phone}</Text>
                                             </View>
                                             {!locked && (
-                                                <TouchableOpacity onPress={guarded(() => router.push('/profile'))}>
+                                                <TouchableOpacity onPress={guarded(() => router.push('/customer/profile'))}>
                                                     <Text style={styles.link}>Change</Text>
                                                 </TouchableOpacity>
                                             )}
@@ -437,7 +437,7 @@ export default function CheckoutScreen() {
                                             <TouchableOpacity
                                                 style={styles.outlineButton}
                                                 activeOpacity={0.8}
-                                                onPress={guarded(() => router.push('/profile'))}
+                                                onPress={guarded(() => router.push('/customer/profile'))}
                                             >
                                                 <Ionicons name="add-circle-outline" size={18} color={Colors.primary} />
                                                 <Text style={styles.outlineButtonText}>Add address</Text>

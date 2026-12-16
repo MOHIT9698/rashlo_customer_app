@@ -54,7 +54,7 @@ export default function HomeScreen() {
             <TouchableOpacity
               style={styles.avatar}
               activeOpacity={0.8}
-              onPress={() => router.push('/profile')}
+              onPress={() => router.push('/customer/profile')}
             ><GradientFill />
               <Text style={styles.avatarText}>{getInitials(fullName)}</Text>
             </TouchableOpacity>
@@ -74,7 +74,7 @@ export default function HomeScreen() {
           <TouchableOpacity
             style={styles.searchWrap}
             activeOpacity={0.8}
-            onPress={() => router.push('/search')}
+            onPress={() => router.push('/customer/search')}
           >
             <Ionicons name="search" size={18} color="#8A8A8A" />
             <Text style={styles.searchPlaceholder}>
@@ -107,7 +107,7 @@ export default function HomeScreen() {
           <TouchableOpacity
             style={styles.customCta}
             activeOpacity={0.8}
-            onPress={() => router.push('/search')}
+            onPress={() => router.push('/customer/search')}
           >
             <Ionicons name="help-circle-outline" size={20} color="#F4511E" />
             <View style={{ flex: 1 }}>

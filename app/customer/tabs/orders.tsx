@@ -186,7 +186,7 @@ export default function OrdersScreen() {
                 title="No orders yet"
                 text="Your rashan orders will show up here. Fill your cart and your trusted shop will take it from there."
                 action="Start shopping"
-                onAction={() => router.replace('/tabs')}
+                onAction={() => router.replace('/customer/tabs')}
               />
             ) : (
               <EmptyState
@@ -214,7 +214,7 @@ function OrderCard({ order }: { order: OrderSummary }) {
     <TouchableOpacity
       style={[styles.card, active && styles.cardActive]}
       activeOpacity={0.85}
-      onPress={() => router.push(`/order/${order.id}`)}
+      onPress={() => router.push(`/customer/order/${order.id}`)}
     >
       <View style={styles.cardTop}>
         <View style={styles.shopIcon}>

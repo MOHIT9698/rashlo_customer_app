@@ -4,7 +4,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
 import { useToast } from "@/context/ToastContext";
 import { AuthResponse } from "@/types/auth";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import OTPTextInput from "react-native-otp-textinput";
@@ -89,9 +89,17 @@ const VerifyOtpScreen = () => {
 
                 const toastMsg = purpose === "register" ? "Register Succesfully!" : "Login Successfully!";
                 showToast(toastMsg, "success");
-                await login(result.data);
-                loginProfile();
-                router.replace("/tabs");
+                if (result?.data?.user?.user_type === "customer") {
+
+                    await login(result.data);
+                    loginProfile();
+                    // router.replace("/customer/tabs");
+                } else {
+                    await login(result.data);
+
+                    // router.replace("/store");
+
+                }
             }
 
         } catch (err: any) {

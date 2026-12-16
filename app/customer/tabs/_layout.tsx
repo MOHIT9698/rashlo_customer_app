@@ -1,8 +1,8 @@
+import { HomeIcon, ShopIcon } from '@/constants/Icons';
+import { Colors } from '@/constants/theme';
 import { useCart } from '@/context/CartContext';
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import { HomeIcon, ShopIcon } from '../../src/constants/Icons';
-import { Colors } from '../../src/constants/theme';
 
 export default function TabsLayout() {
   const {cart} = useCart();

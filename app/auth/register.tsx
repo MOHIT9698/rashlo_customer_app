@@ -1,12 +1,13 @@
+import { UserType } from "@/constants/formData";
 import { Ionicons } from "@expo/vector-icons";
-import { Link } from "expo-router";
+import { Link, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
 import { Linking, StyleSheet, Text, View } from "react-native";
 import AuthLayout, { AuthHeader } from "../../src/components/common_ui/AuthLayout";
-import RegisterCustomerForm from "../../src/components/forms/RegisterCustomerForm";
+import UserTypeToggle from "../../src/components/common_ui/UserTypeToggle";
+import RegisterForm from "../../src/components/forms/RegisterForm";
 import { Colors, typography } from "../../src/constants/theme";
 
-// TODO: put your real policy page addresses here.
-// While these are empty, tapping the links does nothing (it never opens a wrong page).
 const TERMS_URL = "";
 const PRIVACY_URL = "";
 
@@ -15,21 +16,38 @@ function openUrl(url: string) {
     Linking.openURL(url).catch(() => {});
 }
 
-const RegisterCustomerScreen = () => {
+const RegisterScreen = () => {
+    // Deep link support: /auth/register?type=store preselects the Store tab
+    const { type } = useLocalSearchParams<{ type?: string }>();
+    const [userType, setUserType] = useState<UserType>(type === "store" ? "store" : "customer");
+    const [submitting, setSubmitting] = useState(false);
+
+    const isStore = userType === "store";
+
     return (
-        <AuthLayout >
+        <AuthLayout>
             <AuthHeader
-                icon={<Ionicons name="person-add-outline" size={34} color={Colors.primary} />}
-                title="Create your account"
-                subtitle="Just your mobile number and name to get started"
+                icon={
+                    <Ionicons
+                        name={isStore ? "storefront-outline" : "person-add-outline"}
+                        size={34}
+                        color={Colors.primary}
+                    />
+                }
+                title={isStore ? "Register your store" : "Create your account"}
+                subtitle={
+                    isStore
+                        ? "Tell us about your store and you to get started"
+                        : "Just your mobile number and name to get started"
+                }
             />
 
-            {/* Form card */}
+            <UserTypeToggle value={userType} onChange={setUserType} disabled={submitting} />
+
             <View style={styles.card}>
-                <RegisterCustomerForm />
+                <RegisterForm userType={userType} onLoadingChange={setSubmitting} />
             </View>
 
-            {/* Terms */}
             <View style={styles.terms}>
                 <Text style={styles.termsText}>By continuing, you agree to our</Text>
                 <Text style={styles.termsText}>
@@ -43,7 +61,6 @@ const RegisterCustomerScreen = () => {
                 </Text>
             </View>
 
-            {/* Already have an account */}
             <View style={styles.footer}>
                 <Text style={styles.footerText}>
                     Already have an account?{" "}
@@ -56,7 +73,9 @@ const RegisterCustomerScreen = () => {
     );
 };
 
-export default RegisterCustomerScreen;
+export default RegisterScreen;
+
+// styles: unchanged from your file
 
 const styles = StyleSheet.create({
     card: {

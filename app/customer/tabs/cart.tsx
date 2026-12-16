@@ -1,12 +1,13 @@
 import AnimatedScreen from '@/components/animated_screen/AnimatedScreen';
-import ItemFormModal, { ItemFormValues } from '@/components/item_form_modal/ItemFormModal';
-import { getCategoryById } from '@/constants/Rashancategories';
 import BrandBadge from '@/components/common_ui/BrandBadge';
+import GradientFill from '@/components/common_ui/GradientFill';
+import ItemFormModal, { ItemFormValues } from '@/components/item_form_modal/ItemFormModal';
 import { categoryImages } from '@/constants/categoryImages';
 import { itemImages } from '@/constants/itemImages';
+import { getCategoryById } from '@/constants/Rashancategories';
 import { Colors, typography } from '@/constants/theme';
-import { confirmAction } from '@/utils/confirm';
 import { CartEntry, useCart } from '@/context/CartContext';
+import { confirmAction } from '@/utils/confirm';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -20,7 +21,6 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import GradientFill from '@/components/common_ui/GradientFill';
 
 export default function CartScreen() {
   const router = useRouter();
@@ -90,7 +90,7 @@ export default function CartScreen() {
         </View>
 
         {cart.length === 0 ? (
-          <EmptyCart onBrowse={() => router.push('/tabs')} />
+          <EmptyCart onBrowse={() => router.push('/customer/tabs')} />
         ) : (
           <FlatList
             data={cart}
@@ -121,7 +121,7 @@ export default function CartScreen() {
 
           {cart.length > 0 && (
             <TouchableOpacity
-              onPress={() => router.push('/checkout')}
+              onPress={() => router.push('/customer/checkout')}
               style={styles.placeOrderButton} activeOpacity={0.85}><GradientFill />
               <Text style={styles.placeOrderText}>Place Order</Text>
             </TouchableOpacity>

@@ -43,7 +43,7 @@ export default function CategoryTile({ category }: { category: Category }) {
       );
       return;
     }
-    router.push(`/add-item/${category.id}`);
+    router.push(`/customer/add-item/${category.id}`);
   }
 
   return (
