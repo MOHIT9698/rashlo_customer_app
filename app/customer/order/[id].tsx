@@ -33,6 +33,10 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+/** The shop priced this line at 0 after accepting, which means it can't supply it. */
+const isUnavailable = (line: OrderLine, status: string) =>
+  status !== 'placed' && line.line_total != null && Number(line.line_total) === 0;
+
 export default function OrderDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -151,6 +155,7 @@ export default function OrderDetailScreen() {
   const priced = order.amount != null;
   const canCancel = order.status === 'placed';
   const finished = order.status === 'delivered' || order.status === 'cancelled';
+  const unavailableCount = order.items.filter((l) => isUnavailable(l, order.status)).length;
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -248,8 +253,23 @@ export default function OrderDetailScreen() {
           <Text style={styles.sectionTitle}>
             Items <Text style={styles.sectionCount}>({order.items.length})</Text>
           </Text>
+          {unavailableCount > 0 && (
+            <View style={styles.unavailNotice}>
+              <Ionicons name="alert-circle" size={16} color={Colors.warningDark} />
+              <Text style={styles.unavailText}>
+                {unavailableCount === 1
+                  ? "1 item wasn't available at the shop. It isn't in your bill."
+                  : `${unavailableCount} items weren't available at the shop. They aren't in your bill.`}
+              </Text>
+            </View>
+          )}
           {order.items.map((line, i) => (
-            <ItemRow key={line.id} line={line} last={i === order.items.length - 1} />
+            <ItemRow
+              key={line.id}
+              line={line}
+              last={i === order.items.length - 1}
+              unavailable={isUnavailable(line, order.status)}
+            />
           ))}
         </View>
 
@@ -328,19 +348,19 @@ export default function OrderDetailScreen() {
   );
 }
 
-function ItemRow({ line, last }: { line: OrderLine; last: boolean }) {
+function ItemRow({ line, last, unavailable }: { line: OrderLine; last: boolean; unavailable: boolean }) {
   const img = (line.item_id && itemImages[line.item_id]) || categoryImages[line.category_id];
   return (
     <View style={[styles.itemRow, !last && styles.itemBorder]}>
-      <View style={styles.itemImgWrap}>
+      <View style={[styles.itemImgWrap, unavailable && { opacity: 0.45 }]}>
         {img ? (
           <Image source={img} style={styles.itemImg} resizeMode="contain" />
         ) : (
           <Ionicons name="cube-outline" size={24} color={Colors.textSecondary} />
         )}
       </View>
-      <View style={{ flex: 1 }}>
-        <Text style={styles.itemName} numberOfLines={2}>
+      <View style={[{ flex: 1 }, unavailable && { opacity: 0.55 }]}>
+        <Text style={[styles.itemName, unavailable && styles.struck]} numberOfLines={2}>
           {line.item_name}
         </Text>
         <View style={styles.itemMeta}>
@@ -357,8 +377,12 @@ function ItemRow({ line, last }: { line: OrderLine; last: boolean }) {
         </View>
       </View>
       <View style={{ alignItems: 'flex-end' }}>
-        <Text style={styles.itemCount}>× {line.count}</Text>
-        {line.line_total != null && <Text style={styles.itemPrice}>{rupees(line.line_total)}</Text>}
+        <Text style={[styles.itemCount, unavailable && { opacity: 0.55 }]}>× {line.count}</Text>
+        {unavailable ? (
+          <Text style={styles.unavailTag}>Unavailable</Text>
+        ) : line.line_total != null ? (
+          <Text style={styles.itemPrice}>{rupees(line.line_total)}</Text>
+        ) : null}
       </View>
     </View>
   );
@@ -464,10 +488,22 @@ const styles = StyleSheet.create({
   },
   itemImg: { width: 42, height: 42 },
   itemName: { fontFamily: typography.bold, fontSize: 14.5, color: Colors.textPrimary },
+  struck: { textDecorationLine: 'line-through' },
   itemMeta: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
   itemMetaText: { fontFamily: typography.medium, fontSize: 12.5, color: Colors.textSecondary, flexShrink: 1 },
   itemCount: { fontFamily: typography.bold, fontSize: 13, color: Colors.textSecondary },
   itemPrice: { fontFamily: typography.extraBold, fontSize: 14.5, color: Colors.textPrimary, marginTop: 2 },
+  unavailTag: { fontFamily: typography.semibold, fontSize: 12, color: Colors.error, marginTop: 2 },
+  unavailNotice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: Colors.warningTint,
+    padding: 10,
+    borderRadius: 12,
+    marginVertical: 6,
+  },
+  unavailText: { flex: 1, fontFamily: typography.medium, fontSize: 12.5, color: '#8A4B00', lineHeight: 17 },
 
   billRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 5 },
   billLabel: { fontFamily: typography.medium, fontSize: 14, color: Colors.textSecondary },

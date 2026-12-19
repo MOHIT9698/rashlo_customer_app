@@ -1,5 +1,4 @@
 import { AuthProvider, useAuth } from "@/context/AuthContext";
-import { CartProvider } from "@/context/CartContext";
 import { ProfileProvider } from "@/context/ProfileContext";
 import { ShopProvider } from "@/context/ShopContext";
 import { ToastProvider } from "@/context/ToastContext";
@@ -78,9 +77,7 @@ export default function RootLayout() {
       <AuthProvider>
         <ShopProvider>
           <ProfileProvider>
-            <CartProvider>
               <RootNavigator />
-            </CartProvider>
           </ProfileProvider>
         </ShopProvider>
       </AuthProvider>
