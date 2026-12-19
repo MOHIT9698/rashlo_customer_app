@@ -29,6 +29,11 @@ export const endPoints = {
         set: "/customer/trusted-shop",
         del: "/customer/trusted-shop"
     },
+    storeShop: {
+        mine: "/shops/mine",
+        verificationRequest: "/shops/mine/verification-request",
+        availability: "/shops/mine/availability",
+    },
     storeOrder:
     {
         list: "/shops/mine/orders",

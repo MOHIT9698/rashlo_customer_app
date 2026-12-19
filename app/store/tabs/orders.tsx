@@ -72,6 +72,7 @@ const matches = (o: StoreOrderSummary, f: Filter) => {
 
 export default function StoreOrdersScreen() {
   const router = useRouter();
+  const [shopReady, setShopReady] = useState<boolean | null>(null);
   const [orders, setOrders] = useState<StoreOrderSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -83,6 +84,11 @@ export default function StoreOrdersScreen() {
   const load = useCallback(async (mode: 'initial' | 'pull' | 'silent' = 'initial') => {
     if (mode === 'pull') setRefreshing(true);
     try {
+      const shopRes = await apiRequest<ApiEnvelope<{ verified?: boolean; verification_status?: string; is_active?: boolean } | null>>({ method: 'GET', endpoint: endPoints.storeShop.mine });
+      const shop = shopRes?.data;
+      const ready = !!shop && (shop.verified === true || shop.verification_status === 'approved') && shop.is_active !== false;
+      setShopReady(ready);
+      if (!ready) { setOrders([]); setError(null); return; }
       const res = await apiRequest<ApiEnvelope<{ items: StoreOrderSummary[]; total: number }>>({
         method: 'GET',
         endpoint: endPoints.storeOrder.list,
@@ -142,6 +148,10 @@ export default function StoreOrdersScreen() {
         return new Date(b.order_date).getTime() - new Date(a.order_date).getTime();
       });
   }, [orders, filter, query]);
+
+  if (shopReady === false) return (
+    <SafeAreaView style={styles.safeArea} edges={['top']}><View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 28 }}><Ionicons name="shield-checkmark-outline" size={46} color={Colors.primary}/><Text style={{ fontFamily: typography.bold, fontSize: 19, color: Colors.textPrimary, marginTop: 14 }}>Shop verification required</Text><Text style={{ fontFamily: typography.regular, fontSize: 13, color: Colors.textSecondary, textAlign: 'center', marginTop: 7, lineHeight: 20 }}>Create your shop and get admin approval before you can receive and manage customer orders.</Text><TouchableOpacity onPress={() => router.push('/store/tabs/shops')} style={{ backgroundColor: Colors.primary, paddingHorizontal: 22, paddingVertical: 13, borderRadius: 12, marginTop: 18 }}><Text style={{ color: '#fff', fontFamily: typography.bold }}>Set up my shop</Text></TouchableOpacity></View></SafeAreaView>
+  );
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
